@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>過去問実施タイマー & 自己採点履歴</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .ring-progress {
+      transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease;
+    }
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+    .animate-pulse-soft {
+      animation: pulse-soft 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5"></path>
+            <path d="M9 2h6"></path>
+          </svg>
+        </div>
+        <h1 class="font-bold text-slate-900 text-sm sm:text-base truncate">過去問タイマー</h1>
+      </div>
+
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl shrink-0" role="tablist">
+        <button id="tab-timer" type="button" role="tab" aria-selected="true"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+          タイマー
+        </button>
+        <button id="tab-history" type="button" role="tab" aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          <span>すべて履歴</span>
+          <span id="history-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-bold tabular-nums">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 sm:py-6">
+
+    <!-- ==================== TIMER VIEW ==================== -->
+    <section id="view-timer" class="space-y-5">
+
+      <!-- Subject Presets -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">科目プリセットを選択</h2>
+          <button id="btn-sound-toggle" type="button"
+            class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+            <span id="sound-icon">🔔</span>
+            <span id="sound-label">終了音 ON</span>
+          </button>
+        </div>
+        <div id="preset-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <!-- Presets rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Timer Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="current-subject-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              日本史
+            </span>
+            <span id="current-target-label" class="text-xs text-slate-500 font-medium tabular-nums">
+              設定: 60分
+            </span>
+          </div>
+          <div id="timer-status-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+            待機中
+          </div>
+        </div>
+
+        <!-- Circular / Digital Display -->
+        <div class="flex flex-col items-center justify-center py-3 sm:py-5">
+          <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
+              <circle cx="110" cy="110" r="98" fill="none" stroke="#e2e8f0" stroke-width="10"></circle>
+              <circle id="progress-ring" cx="110" cy="110" r="98" fill="none" stroke="#4f46e5" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="615.75" stroke-dashoffset="0" class="ring-progress"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+              <span id="remaining-label" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">残り時間</span>
+              <div id="display-time" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+                60:00
+              </div>
+              <div class="mt-2 text-xs text-slate-500 font-medium tabular-nums">
+                経過 <span id="display-elapsed" class="text-slate-700 font-semibold">00:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overtime banner (shown when time is up) -->
+          <div id="overtime-banner" class="hidden mt-3 px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold flex items-center gap-2">
+            <span>⏰ 設定時間が終了しました（超過計測中）</span>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2">
+          <button id="btn-start-pause" type="button"
+            class="col-span-2 sm:col-span-1 py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm flex items-center justify-center gap-2">
+            <span id="start-pause-icon">▶</span>
+            <span id="start-pause-text">スタート</span>
+          </button>
+
+          <button id="btn-lap" type="button" disabled
+            class="py-3.5 px-4 rounded-xl font-bold text-sm bg-amber-500 text-white hover:bg-amber-600 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed active:scale-[0.98] transition-all shadow-sm flex items-center justify-center gap-1.5">
+            <span>⏱</span>
+            <span>ラップ</span>
+          </button>
+
+          <button id="btn-finish" type="button"
+            class="py-3.5 px-4 rounded-xl font-bold text-sm bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] transition-all shadow-sm flex items-center justify-center gap-1.5">
+            <span>✓</span>
+            <span>終了・自己採点</span>
+          </button>
+
+          <button id="btn-reset" type="button"
+            class="col-span-2 sm:col-span-1 py-3.5 px-4 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5">
+            <span>↺</span>
+            <span>リセット</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Current Laps Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-800">ラップタイム</h2>
+            <span id="lap-count-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 tabular-nums">0</span>
+          </div>
+          <span class="text-xs text-slate-400">※ラベルはクリックで編集できます</span>
+        </div>
+
+        <div id="laps-empty" class="py-6 text-center text-sm text-slate-400">
+          タイマー開始後、「ラップ」を押すと大問ごとの所要時間を記録できます。
+        </div>
+
+        <div id="laps-list" class="hidden divide-y divide-slate-100 max-h-72 overflow-y-auto">
+          <!-- Laps rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HISTORY VIEW ==================== -->
+    <section id="view-history" class="hidden space-y-5">
+
+      <!-- Summary Stats -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-500">実施回数</div>
+          <div id="stat-total-count" class="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">0回</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-500">累計演習時間</div>
+          <div id="stat-total-time" class="mt-1 text-xl sm:text-2xl font-extrabold text-indigo-600 tabular-nums">0分</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-500">平均得点率</div>
+          <div id="stat-avg-rate" class="mt-1 text-xl sm:text-2xl font-extrabold text-emerald-600 tabular-nums">--%</div>
+        </div>
+      </div>
+
+      <!-- Filter & Actions -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <input id="history-search" type="text" placeholder="過去問名やメモで検索（例: 2024、共通テスト）"
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-manual-record" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shrink-0">
+              ＋ 手動追加
+            </button>
+            <button id="btn-export-json" type="button"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors shrink-0">
+              書き出し
+            </button>
+          </div>
+        </div>
+
+        <div id="history-subject-filters" class="flex flex-wrap gap-1.5">
+          <!-- Filter chips rendered by JS -->
+        </div>
+      </div>
+
+      <!-- History List -->
+      <div id="history-empty" class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2 shadow-sm">
+        <div class="text-3xl">📝</div>
+        <h3 class="text-sm font-bold text-slate-800">まだ履歴がありません</h3>
+        <p class="text-xs text-slate-500 max-w-sm mx-auto">
+          タイマーで過去問を実施して「終了・自己採点」から保存すると、所要時間・ラップタイム・点数・過去問名がすべてここに記録されます。
+        </p>
+      </div>
+
+      <div id="history-list" class="space-y-3">
+        <!-- History items rendered by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SELF-GRADING MODAL ==================== -->
+  <div id="grading-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">自己採点・記録の保存</h3>
+          <p class="text-xs text-slate-500">過去問名と点数を入力して履歴に保存します</p>
+        </div>
+        <button id="btn-close-grading" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+
+      <form id="grading-form" class="p-5 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="input-subject" class="block text-xs font-bold text-slate-700 mb-1">科目</label>
+            <select id="input-subject" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <!-- Options by JS -->
+            </select>
+          </div>
+          <div>
+            <label for="input-duration-display" class="block text-xs font-bold text-slate-700 mb-1">所要時間（分:秒）</label>
+            <input id="input-duration-display" type="text" placeholder="例: 54:20"
+              class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="input-exam-name" class="block text-xs font-bold text-slate-700 mb-1">
+            過去問名 <span class="text-rose-500">*</span>
+          </label>
+          <input id="input-exam-name" type="text" required placeholder="例: 2024年 共通テスト本試 / 中央大 経済 2023"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="input-score" class="block text-xs font-bold text-slate-700 mb-1">
+              点数（自己採点） <span class="text-rose-500">*</span>
+            </label>
+            <input id="input-score" type="number" step="0.5" min="0" required placeholder="例: 78"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="input-max-score" class="block text-xs font-bold text-slate-700 mb-1">満点</label>
+            <input id="input-max-score" type="number" step="1" min="1" value="100"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div id="modal-laps-preview" class="hidden bg-slate-50 rounded-xl p-3 border border-slate-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-700">記録されたラップタイム</span>
+            <span id="modal-laps-count" class="text-xs font-semibold text-indigo-600 tabular-nums"></span>
+          </div>
+          <div id="modal-laps-list" class="space-y-1 max-h-28 overflow-y-auto text-xs text-slate-600 tabular-nums"></div>
+        </div>
+
+        <div>
+          <label for="input-memo" class="block text-xs font-bold text-slate-700 mb-1">振り返り・メモ（任意）</label>
+          <textarea id="input-memo" rows="2" placeholder="時間配分の反省、間違えた分野など"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button id="btn-cancel-grading" type="button"
+            class="flex-1 py-3 px-4 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+            キャンセル
+          </button>
+          <button type="submit"
+            class="flex-2 flex-grow py-3 px-5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors">
+            保存する
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4">
+      <div>
+        <h3 id="confirm-title" class="text-base font-bold text-slate-900">確認</h3>
+        <p id="confirm-message" class="mt-1 text-sm text-slate-600"></p>
+      </div>
+      <div class="flex gap-2.5 justify-end">
+        <button id="confirm-cancel" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+          キャンセル
+        </button>
+        <button id="confirm-ok" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700">
+          実行する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg"></div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'kakomon_timer_history_v1';
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 98; // ~615.75
+
+      const PRESETS = [
+        { id: 'nihonshi', name: '日本史', minutes: 60, defaultMax: 100, color: 'amber' },
+        { id: 'eng_r', name: '英語(R)', minutes: 80, defaultMax: 100, color: 'indigo' },
+        { id: 'eng_l', name: '英語(L)', minutes: 30, defaultMax: 100, color: 'sky' },
+        { id: 'eng_chuo', name: '英語(中央経済)', minutes: 90, defaultMax: 150, color: 'violet' },
+        { id: 'kokugo_kyotsu', name: '国語(共)', minutes: 90, defaultMax: 200, color: 'emerald' },
+        { id: 'kokugo_chuo', name: '国語(中央経済)', minutes: 60, defaultMax: 100, color: 'teal' },
+      ];
+
+      // State
+      let state = {
+        activeTab: 'timer',
+        selectedPresetId: 'nihonshi',
+        targetSeconds: 60 * 60,
+        elapsedMs: 0,
+        isRunning: false,
+        lastTickAt: null,
+        soundEnabled: true,
+        overtimeAlerted: false,
+        laps: [], // { index, label, splitMs, totalMs }
+        history: [], // { id, createdAt, subjectId, subjectName, targetSeconds, elapsedSeconds, examName, score, maxScore, laps, memo }
+        filterSubject: 'all',
+        searchQuery: '',
+        expandedHistoryIds: new Set(),
+      };
+
+      let timerInterval = null;
+      let confirmCallback = null;
+      let toastTimeout = null;
+
+      // DOM Elements
+      const el = {
+        tabTimer: document.getElementById('tab-timer'),
+        tabHistory: document.getElementById('tab-history'),
+        viewTimer: document.getElementById('view-timer'),
+        viewHistory: document.getElementById('view-history'),
+        historyBadge: document.getElementById('history-badge'),
+
+        presetGrid: document.getElementById('preset-grid'),
+        btnSoundToggle: document.getElementById('btn-sound-toggle'),
+        soundIcon: document.getElementById('sound-icon'),
+        soundLabel: document.getElementById('sound-label'),
+
+        currentSubjectBadge: document.getElementById('current-subject-badge'),
+        currentTargetLabel: document.getElementById('current-target-label'),
+        timerStatusPill: document.getElementById('timer-status-pill'),
+        progressRing: document.getElementById('progress-ring'),
+        remainingLabel: document.getElementById('remaining-label'),
+        displayTime: document.getElementById('display-time'),
+        displayElapsed: document.getElementById('display-elapsed'),
+        overtimeBanner: document.getElementById('overtime-banner'),
+
+        btnStartPause: document.getElementById('btn-start-pause'),
+        startPauseIcon: document.getElementById('start-pause-icon'),
+        startPauseText: document.getElementById('start-pause-text'),
+        btnLap: document.getElementById('btn-lap'),
+        btnFinish: document.getElementById('btn-finish'),
+        btnReset: document.getElementById('btn-reset'),
+
+        lapCountBadge: document.getElementById('lap-count-badge'),
+        lapsEmpty: document.getElementById('laps-empty'),
+        lapsList: document.getElementById('laps-list'),
+
+        statTotalCount: document.getElementById('stat-total-count'),
+        statTotalTime: document.getElementById('stat-total-time'),
+        statAvgRate: document.getElementById('stat-avg-rate'),
+        historySearch: document.getElementById('history-search'),
+        btnManualRecord: document.getElementById('btn-manual-record'),
+        btnExportJson: document.getElementById('btn-export-json'),
+        historySubjectFilters: document.getElementById('history-subject-filters'),
+        historyEmpty: document.getElementById('history-empty'),
+        historyList: document.getElementById('history-list'),
+
+        gradingModal: document.getElementById('grading-modal'),
+        gradingForm: document.getElementById('grading-form'),
+        btnCloseGrading: document.getElementById('btn-close-grading'),
+        btnCancelGrading: document.getElementById('btn-cancel-grading'),
+        inputSubject: document.getElementById('input-subject'),
+        inputDurationDisplay: document.getElementById('input-duration-display'),
+        inputExamName: document.getElementById('input-exam-name'),
+        inputScore: document.getElementById('input-score'),
+        inputMaxScore: document.getElementById('input-max-score'),
+        inputMemo: document.getElementById('input-memo'),
+        modalLapsPreview: document.getElementById('modal-laps-preview'),
+        modalLapsCount: document.getElementById('modal-laps-count'),
+        modalLapsList: document.getElementById('modal-laps-list'),
+
+        confirmModal: document.getElementById('confirm-modal'),
+        confirmTitle: document.getElementById('confirm-title'),
+        confirmMessage: document.getElementById('confirm-message'),
+        confirmCancel: document.getElementById('confirm-cancel'),
+        confirmOk: document.getElementById('confirm-ok'),
+
+        toast: document.getElementById('toast'),
+        toastInner: document.getElementById('toast-inner'),
+      };
+
+      // Storage helpers
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.history = parsed;
+            }
+          }
+        } catch (e) {
+          state.history = [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
+        } catch (e) {
+          // ignore storage quota or sandbox errors
+        }
+      }
+
+      // Audio beep (Web Audio API)
+      function playAlarmBeep() {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [0, 0.25, 0.5].forEach((offset) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now + offset);
+            gain.gain.setValueAtTime(0.15, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.2);
+          });
+        } catch (e) {
+          // ignore audio block
+        }
+      }
+
+      // Formatting helpers
+      function formatSeconds(totalSec) {
+        const abs = Math.max(0, Math.floor(totalSec));
+        const mins = Math.floor(abs / 60);
+        const secs = abs % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function parseDurationString(str) {
+        const trimmed = (str || '').trim();
+        if (!trimmed) return 0;
+        if (/^\d+$/.test(trimmed)) {
+          return parseInt(trimmed, 10) * 60;
+        }
+        const parts = trimmed.split(':');
+        if (parts.length === 2) {
+          const m = parseInt(parts[0], 10) || 0;
+          const s = parseInt(parts[1], 10) || 0;
+          return Math.max(0, m * 60 + s);
+        }
+        return 0;
+      }
+
+      function formatDateJP(isoStr) {
+        try {
+          const d = new Date(isoStr);
+          const m = d.getMonth() + 1;
+          const day = d.getDate();
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          return `${d.getFullYear()}/${m}/${day} ${hh}:${mm}`;
+        } catch (e) {
+          return isoStr;
+        }
+      }
+
+      function showToast(msg) {
+        el.toastInner.textContent = msg;
+        el.toast.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2500);
+      }
+
+      function openConfirm(title, message, onOk) {
+        el.confirmTitle.textContent = title;
+        el.confirmMessage.textContent = message;
+        confirmCallback = onOk;
+        el.confirmModal.classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        el.confirmModal.classList.add('hidden');
+        confirmCallback = null;
+      }
+
+      function getCurrentPreset() {
+        return PRESETS.find((p) => p.id === state.selectedPresetId) || PRESETS[0];
+      }
+
+      // Timer logic
+      function selectPreset(presetId) {
+        const doSelect = () => {
+          stopTimerInterval();
+          state.isRunning = false;
+          state.selectedPresetId = presetId;
+          const preset = getCurrentPreset();
+          state.targetSeconds = preset.minutes * 60;
+          state.elapsedMs = 0;
+          state.overtimeAlerted = false;
+          state.laps = [];
+          renderAllTimer();
+          showToast(`${preset.name}（${preset.minutes}分）をセットしました`);
+        };
+
+        if (state.elapsedMs > 0 || state.laps.length > 0) {
+          openConfirm(
+            '科目を切り替えますか？',
+            '現在の計測時間とラップ記録はリセットされます。',
+            doSelect
+          );
+        } else {
+          doSelect();
+        }
+      }
+
+      function startTimerInterval() {
+        clearInterval(timerInterval);
+        state.lastTickAt = Date.now();
+        timerInterval = setInterval(() => {
+          const now = Date.now();
+          const delta = now - state.lastTickAt;
+          state.lastTickAt = now;
+          state.elapsedMs += delta;
+
+          const elapsedSec = Math.floor(state.elapsedMs / 1000);
+          if (!state.overtimeAlerted && elapsedSec >= state.targetSeconds) {
+            state.overtimeAlerted = true;
+            playAlarmBeep();
+            showToast('設定時間が終了しました！');
+          }
+          renderTimerDisplay();
+        }, 200);
+      }
+
+      function stopTimerInterval() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function toggleStartPause() {
+        if (state.isRunning) {
+          // Pause
+          const now = Date.now();
+          if (state.lastTickAt) {
+            state.elapsedMs += now - state.lastTickAt;
+          }
+          state.isRunning = false;
+          stopTimerInterval();
+        } else {
+          // Start / Resume
+          state.isRunning = true;
+          startTimerInterval();
+        }
+        renderTimerControls();
+        renderTimerDisplay();
+      }
+
+      function recordLap() {
+        if (!state.isRunning && state.elapsedMs === 0) return;
+        const totalMs = state.elapsedMs;
+        const prevTotalMs = state.laps.length > 0 ? state.laps[state.laps.length - 1].totalMs : 0;
+        const splitMs = Math.max(0, totalMs - prevTotalMs);
+        const index = state.laps.length + 1;
+        state.laps.push({
+          index,
+          label: `大問 ${index}`,
+          splitMs,
+          totalMs,
+        });
+        renderLaps();
+        showToast(`ラップ ${index} を記録 (${formatSeconds(splitMs / 1000)})`);
+      }
+
+      function resetTimer() {
+        if (state.elapsedMs === 0 && state.laps.length === 0) return;
+        openConfirm(
+          'タイマーをリセットしますか？',
+          '計測中の時間とラップ記録が消去されます。',
+          () => {
+            stopTimerInterval();
+            state.isRunning = false;
+            state.elapsedMs = 0;
+            state.overtimeAlerted = false;
+            state.laps = [];
+            renderAllTimer();
+            showToast('リセットしました');
+          }
+        );
+      }
+
+      // Render functions
+      function renderPresets() {
+        el.presetGrid.innerHTML = PRESETS.map((p) => {
+          const active = p.id === state.selectedPresetId;
+          return `
+            <button type="button" data-preset-id="${p.id}"
+              class="preset-btn text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+                active
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                  : 'bg-slate-50/70 text-slate-800 border-slate-200 hover:bg-indigo-50/60 hover:border-indigo-200'
+              }">
+              <span class="font-bold text-xs sm:text-sm truncate">${p.name}</span>
+              <span class="text-xs font-bold tabular-nums px-2 py-0.5 rounded-lg shrink-0 ${
+                active ? 'bg-white/20 text-white' : 'bg-white text-slate-600 border border-slate-200'
+              }">${p.minutes}分</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderTimerDisplay() {
+        const preset = getCurrentPreset();
+        el.currentSubjectBadge.textContent = preset.name;
+        el.currentTargetLabel.textContent = `設定: ${preset.minutes}分`;
+
+        const elapsedSec = Math.floor(state.elapsedMs / 1000);
+        const diffSec = state.targetSeconds - elapsedSec;
+        const isOvertime = diffSec < 0;
+
+        el.displayElapsed.textContent = formatSeconds(elapsedSec);
+
+        if (isOvertime) {
+          el.remainingLabel.textContent = '超過時間';
+          el.remainingLabel.className = 'text-[11px] font-bold uppercase tracking-wider text-rose-500 mb-1';
+          el.displayTime.textContent = `+${formatSeconds(Math.abs(diffSec))}`;
+          el.displayTime.className = 'text-4xl sm:text-5xl font-extrabold tracking-tight text-rose-600 tabular-nums';
+          el.overtimeBanner.classList.remove('hidden');
+          el.progressRing.setAttribute('stroke', '#e11d48');
+          el.progressRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+        } else {
+          el.remainingLabel.textContent = '残り時間';
+          el.remainingLabel.className = 'text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1';
+          el.displayTime.textContent = formatSeconds(diffSec);
+          el.displayTime.className = 'text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 tabular-nums';
+          el.overtimeBanner.classList.add('hidden');
+          el.progressRing.setAttribute('stroke', diffSec <= 300 && state.elapsedMs > 0 ? '#f59e0b' : '#4f46e5');
+          const ratio = Math.min(1, Math.max(0, elapsedSec / state.targetSeconds));
+          el.progressRing.style.strokeDashoffset = RING_CIRCUMFERENCE * ratio;
+        }
+      }
+
+      function renderTimerControls() {
+        if (state.isRunning) {
+          el.startPauseIcon.textContent = '⏸';
+          el.startPauseText.textContent = '一時停止';
+          el.btnStartPause.className = 'col-span-2 sm:col-span-1 py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-slate-800 hover:bg-slate-900 active:scale-[0.98] transition-all shadow-sm flex items-center justify-center gap-2';
+          el.timerStatusPill.textContent = '計測中';
+          el.timerStatusPill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 animate-pulse-soft';
+          el.btnLap.disabled = false;
+        } else if (state.elapsedMs > 0) {
+          el.startPauseIcon.textContent = '▶';
+          el.startPauseText.textContent = '再開';
+          el.btnStartPause.className = 'col-span-2 sm:col-span-1 py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm flex items-center justify-center gap-2';
+          el.timerStatusPill.textContent = '一時停止中';
+          el.timerStatusPill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700';
+          el.btnLap.disabled = false;
+        } else {
+          el.startPauseIcon.textContent = '▶';
+          el.startPauseText.textContent = 'スタート';
+          el.btnStartPause.className = 'col-span-2 sm:col-span-1 py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm flex items-center justify-center gap-2';
+          el.timerStatusPill.textContent = '待機中';
+          el.timerStatusPill.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
+          el.btnLap.disabled = true;
+        }
+      }
+
+      function renderLaps() {
+        el.lapCountBadge.textContent = state.laps.length;
+        if (state.laps.length === 0) {
+          el.lapsEmpty.classList.remove('hidden');
+          el.lapsList.classList.add('hidden');
+          el.lapsList.innerHTML = '';
+          return;
+        }
+        el.lapsEmpty.classList.add('hidden');
+        el.lapsList.classList.remove('hidden');
+
+        // Show newest first
+        const items = [...state.laps].reverse();
+        el.lapsList.innerHTML = items.map((lap) => `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                ${lap.index}
+              </span>
+              <input type="text" data-lap-index="${lap.index}" value="${escapeHtml(lap.label)}"
+                class="lap-label-input text-sm font-medium text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none px-1 py-0.5 w-full max-w-[180px]" />
+            </div>
+            <div class="flex items-center gap-4 text-right shrink-0 tabular-nums">
+              <div>
+                <div class="text-[10px] text-slate-400">区間</div>
+                <div class="text-sm font-bold text-slate-900">${formatSeconds(lap.splitMs / 1000)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">累計</div>
+                <div class="text-xs font-semibold text-slate-500">${formatSeconds(lap.totalMs / 1000)}</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderAllTimer() {
+        renderPresets();
+        renderTimerDisplay();
+        renderTimerControls();
+        renderLaps();
+      }
+
+      // Grading modal
+      function openGradingModal(isManual = false) {
+        if (state.isRunning) {
+          toggleStartPause();
+        }
+        const preset = getCurrentPreset();
+
+        // Populate subject select
+        el.inputSubject.innerHTML = PRESETS.map(
+          (p) => `<option value="${p.id}">${p.name}（${p.minutes}分）</option>`
+        ).join('');
+        el.inputSubject.value = preset.id;
+
+        const elapsedSec = isManual ? preset.minutes * 60 : Math.floor(state.elapsedMs / 1000);
+        el.inputDurationDisplay.value = formatSeconds(elapsedSec);
+        el.inputExamName.value = '';
+        el.inputScore.value = '';
+        el.inputMaxScore.value = preset.defaultMax;
+        el.inputMemo.value = '';
+
+        // Laps preview
+        const lapsToShow = isManual ? [] : state.laps;
+        if (lapsToShow.length > 0) {
+          el.modalLapsPreview.classList.remove('hidden');
+          el.modalLapsCount.textContent = `${lapsToShow.length}件`;
+          el.modalLapsList.innerHTML = lapsToShow.map((l) => `
+            <div class="flex justify-between">
+              <span>#${l.index} ${escapeHtml(l.label)}</span>
+              <span>区間 ${formatSeconds(l.splitMs / 1000)} / 累計 ${formatSeconds(l.totalMs / 1000)}</span>
+            </div>
+          `).join('');
+        } else {
+          el.modalLapsPreview.classList.add('hidden');
+          el.modalLapsList.innerHTML = '';
+        }
+
+        el.gradingModal.dataset.manual = isManual ? '1' : '0';
+        el.gradingModal.classList.remove('hidden');
+        setTimeout(() => el.inputExamName.focus(), 50);
+      }
+
+      function closeGradingModal() {
+        el.gradingModal.classList.add('hidden');
+      }
+
+      function handleSaveRecord(e) {
+        e.preventDefault();
+        const subjectId = el.inputSubject.value;
+        const preset = PRESETS.find((p) => p.id === subjectId) || PRESETS[0];
+        const examName = el.inputExamName.value.trim();
+        const score = parseFloat(el.inputScore.value);
+        const maxScore = parseFloat(el.inputMaxScore.value) || 100;
+        const elapsedSeconds = parseDurationString(el.inputDurationDisplay.value);
+        const memo = el.inputMemo.value.trim();
+        const isManual = el.gradingModal.dataset.manual === '1';
+
+        if (!examName || isNaN(score)) {
+          showToast('過去問名と点数を入力してください');
+          return;
+        }
+
+        const record = {
+          id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          createdAt: new Date().toISOString(),
+          subjectId: preset.id,
+          subjectName: preset.name,
+          targetSeconds: preset.minutes * 60,
+          elapsedSeconds,
+          examName,
+          score,
+          maxScore,
+          laps: isManual ? [] : state.laps.map((l) => ({ ...l })),
+          memo,
+        };
+
+        state.history.unshift(record);
+        saveHistory();
+        closeGradingModal();
+
+        if (!isManual) {
+          // Reset timer cleanly after saving
+          stopTimerInterval();
+          state.isRunning = false;
+          state.elapsedMs = 0;
+          state.overtimeAlerted = false;
+          state.laps = [];
+          renderAllTimer();
+        }
+
+        renderHistory();
+        switchTab('history');
+        showToast('自己採点とタイムを保存しました！');
+      }
+
+      // History rendering
+      function renderHistory() {
+        el.historyBadge.textContent = state.history.length;
+
+        // Stats
+        const totalCount = state.history.length;
+        const totalSec = state.history.reduce((sum, r) => sum + (r.elapsedSeconds || 0), 0);
+        const totalMins = Math.round(totalSec / 60);
+        const validRates = state.history
+          .filter((r) => r.maxScore > 0)
+          .map((r) => (r.score / r.maxScore) * 100);
+        const avgRate = validRates.length > 0
+          ? Math.round(validRates.reduce((a, b) => a + b, 0) / validRates.length)
+          : null;
+
+        el.statTotalCount.textContent = `${totalCount}回`;
+        el.statTotalTime.textContent = totalMins >= 60
+          ? `${Math.floor(totalMins / 60)}時間${totalMins % 60}分`
+          : `${totalMins}分`;
+        el.statAvgRate.textContent = avgRate !== null ? `${avgRate}%` : '--%';
+
+        // Filter chips
+        const filterOptions = [{ id: 'all', name: 'すべて' }, ...PRESETS];
+        el.historySubjectFilters.innerHTML = filterOptions.map((opt) => {
+          const active = state.filterSubject === opt.id;
+          return `
+            <button type="button" data-filter-subject="${opt.id}"
+              class="filter-chip px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                active
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }">
+              ${opt.name}
+            </button>
+          `;
+        }).join('');
+
+        // Filtered records
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.history.filter((r) => {
+          if (state.filterSubject !== 'all' && r.subjectId !== state.filterSubject) return false;
+          if (q) {
+            const hay = `${r.examName} ${r.subjectName} ${r.memo || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          el.historyEmpty.classList.remove('hidden');
+          el.historyList.innerHTML = '';
+          return;
+        }
+        el.historyEmpty.classList.add('hidden');
+
+        el.historyList.innerHTML = filtered.map((r) => {
+          const rate = r.maxScore > 0 ? Math.round((r.score / r.maxScore) * 100) : 0;
+          const isOver = r.elapsedSeconds > r.targetSeconds;
+          const expanded = state.expandedHistoryIds.has(r.id);
+          const lapCount = Array.isArray(r.laps) ? r.laps.length : 0;
+
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all">
+              <div class="p-4 sm:p-5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="space-y-1 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        ${escapeHtml(r.subjectName)}
+                      </span>
+                      <span class="text-xs text-slate-400 tabular-nums">${formatDateJP(r.createdAt)}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 break-words">${escapeHtml(r.examName)}</h3>
+                  </div>
+
+                  <div class="text-right shrink-0">
+                    <div class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">
+                      ${r.score}<span class="text-xs sm:text-sm font-semibold text-slate-400"> / ${r.maxScore}点</span>
+                    </div>
+                    <div class="text-xs font-bold tabular-nums ${
+                      rate >= 80 ? 'text-emerald-600' : rate >= 60 ? 'text-indigo-600' : 'text-amber-600'
+                    }">
+                      得点率 ${rate}%
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex flex-wrap items-center gap-3 tabular-nums">
+                    <span class="inline-flex items-center gap-1 font-semibold ${isOver ? 'text-rose-600' : 'text-slate-700'}">
+                      ⏱ 所要時間: ${formatSeconds(r.elapsedSeconds)}
+                      <span class="text-slate-400 font-normal">（設定 ${Math.round(r.targetSeconds / 60)}分）</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 font-medium text-slate-600">
+                      🏁 ラップ: ${lapCount}件
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-toggle-detail="${r.id}"
+                      class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+                      ${expanded ? '詳細を閉じる ▲' : 'ラップ・詳細 ▼'}
+                    </button>
+                    <button type="button" data-delete-id="${r.id}"
+                      class="px-2.5 py-1 rounded-lg font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+                      削除
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              ${expanded ? `
+                <div class="bg-slate-50 border-t border-slate-200 px-4 sm:px-5 py-3.5 space-y-3">
+                  <div>
+                    <div class="text-xs font-bold text-slate-700 mb-2">ラップタイム詳細</div>
+                    ${lapCount > 0 ? `
+                      <div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+                        ${r.laps.map((l) => `
+                          <div class="px-3 py-2 flex items-center justify-between text-xs tabular-nums">
+                            <span class="font-semibold text-slate-800">#${l.index} ${escapeHtml(l.label)}</span>
+                            <div class="flex gap-4">
+                              <span class="text-slate-600">区間 <strong class="text-slate-900">${formatSeconds(l.splitMs / 1000)}</strong></span>
+                              <span class="text-slate-500">累計 ${formatSeconds(l.totalMs / 1000)}</span>
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : `<p class="text-xs text-slate-400">ラップ記録はありません</p>`}
+                  </div>
+                  ${r.memo ? `
+                    <div>
+                      <div class="text-xs font-bold text-slate-700 mb-1">メモ・振り返り</div>
+                      <p class="text-xs text-slate-700 whitespace-pre-wrap bg-white rounded-xl border border-slate-200 p-3">${escapeHtml(r.memo)}</p>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        if (tab === 'timer') {
+          el.viewTimer.classList.remove('hidden');
+          el.viewHistory.classList.add('hidden');
+          el.tabTimer.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+          el.tabHistory.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+          el.tabTimer.setAttribute('aria-selected', 'true');
+          el.tabHistory.setAttribute('aria-selected', 'false');
+        } else {
+          el.viewTimer.classList.add('hidden');
+          el.viewHistory.classList.remove('hidden');
+          el.tabHistory.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5';
+          el.tabTimer.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+          el.tabHistory.setAttribute('aria-selected', 'true');
+          el.tabTimer.setAttribute('aria-selected', 'false');
+          renderHistory();
+        }
+      }
+
+      function exportHistoryJson() {
+        if (state.history.length === 0) {
+          showToast('書き出す履歴がありません');
+          return;
+        }
+        const blob = new Blob([JSON.stringify(state.history, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kakomon_history_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('履歴データをJSONで書き出しました');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Event Listeners
+      el.tabTimer.addEventListener('click', () => switchTab('timer'));
+      el.tabHistory.addEventListener('click', () => switchTab('history'));
+
+      el.presetGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-preset-id]');
+        if (btn) selectPreset(btn.dataset.presetId);
+      });
+
+      el.btnSoundToggle.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        el.soundIcon.textContent = state.soundEnabled ? '🔔' : '🔕';
+        el.soundLabel.textContent = state.soundEnabled ? '終了音 ON' : '終了音 OFF';
+      });
+
+      el.btnStartPause.addEventListener('click', toggleStartPause);
+      el.btnLap.addEventListener('click', recordLap);
+      el.btnReset.addEventListener('click', resetTimer);
+      el.btnFinish.addEventListener('click', () => openGradingModal(false));
+
+      el.lapsList.addEventListener('input', (e) => {
+        const input = e.target.closest('.lap-label-input');
+        if (!input) return;
+        const idx = parseInt(input.dataset.lapIndex, 10);
+        const lap = state.laps.find((l) => l.index === idx);
+        if (lap) lap.label = input.value;
+      });
+
+      // Modal events
+      el.btnCloseGrading.addEventListener('click', closeGradingModal);
+      el.btnCancelGrading.addEventListener('click', closeGradingModal);
+      el.gradingModal.addEventListener('click', (e) => {
+        if (e.target === el.gradingModal) closeGradingModal();
+      });
+      el.inputSubject.addEventListener('change', () => {
+        const p = PRESETS.find((x) => x.id === el.inputSubject.value);
+        if (p) el.inputMaxScore.value = p.defaultMax;
+      });
+      el.gradingForm.addEventListener('submit', handleSaveRecord);
+
+      // History events
+      el.historySearch.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderHistory();
+      });
+      el.btnManualRecord.addEventListener('click', () => openGradingModal(true));
+      el.btnExportJson.addEventListener('click', exportHistoryJson);
+
+      el.historySubjectFilters.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter-subject]');
+        if (!btn) return;
+        state.filterSubject = btn.dataset.filterSubject;
+        renderHistory();
+      });
+
+      el.historyList.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-detail]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.toggleDetail;
+          if (state.expandedHistoryIds.has(id)) {
+            state.expandedHistoryIds.delete(id);
+          } else {
+            state.expandedHistoryIds.add(id);
+          }
+          renderHistory();
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteId;
+          const rec = state.history.find((r) => r.id === id);
+          openConfirm(
+            '履歴を削除しますか？',
+            `「${rec ? rec.examName : ''}」の記録を削除します。この操作は元に戻せません。`,
+            () => {
+              state.history = state.history.filter((r) => r.id !== id);
+              state.expandedHistoryIds.delete(id);
+              saveHistory();
+              renderHistory();
+              showToast('削除しました');
+            }
+          );
+        }
+      });
+
+      // Confirm modal events
+      el.confirmCancel.addEventListener('click', closeConfirm);
+      el.confirmOk.addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) cb();
+      });
+
+      // Initialize
+      loadHistory();
+      renderAllTimer();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
