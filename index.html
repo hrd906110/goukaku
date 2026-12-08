@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>過去問実施タイマー & 自己採点履歴</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -46,17 +48,25 @@
         <h1 class="font-bold text-slate-900 text-sm sm:text-base truncate">過去問タイマー</h1>
       </div>
 
-      <nav class="flex items-center bg-slate-100 p-1 rounded-xl shrink-0" role="tablist">
-        <button id="tab-timer" type="button" role="tab" aria-selected="true"
-          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
-          タイマー
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-account" type="button"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5">
+          <span id="account-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <span id="account-label" class="max-w-[84px] truncate">ログイン</span>
         </button>
-        <button id="tab-history" type="button" role="tab" aria-selected="false"
-          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
-          <span>すべて履歴</span>
-          <span id="history-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-bold tabular-nums">0</span>
-        </button>
-      </nav>
+
+        <nav class="flex items-center bg-slate-100 p-1 rounded-xl shrink-0" role="tablist">
+          <button id="tab-timer" type="button" role="tab" aria-selected="true"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+            タイマー
+          </button>
+          <button id="tab-history" type="button" role="tab" aria-selected="false"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+            <span>すべて履歴</span>
+            <span id="history-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-bold tabular-nums">0</span>
+          </button>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -64,20 +74,95 @@
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 sm:py-6">
 
     <!-- ==================== TIMER VIEW ==================== -->
-    <section id="view-timer" class="space-y-5">
+    <section id="view-timer" class="space-y-4 sm:space-y-5">
 
-      <!-- Subject Presets -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">科目プリセットを選択</h2>
+      <!-- Time Mode & Presets -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">試験時間を設定</h2>
           <button id="btn-sound-toggle" type="button"
             class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
             <span id="sound-icon">🔔</span>
             <span id="sound-label">終了音 ON</span>
           </button>
         </div>
-        <div id="preset-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          <!-- Presets rendered by JS -->
+
+        <!-- 4 Mode Tabs: 共通テスト / 私立 / AI演習 / カスタム -->
+        <div class="grid grid-cols-4 bg-slate-100 p-1 rounded-xl gap-1" role="tablist">
+          <button id="mode-kyotsu" type="button"
+            class="py-2 rounded-lg text-[11px] sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm">
+            共通テスト
+          </button>
+          <button id="mode-shiritsu" type="button"
+            class="py-2 rounded-lg text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+            私立
+          </button>
+          <button id="mode-ai" type="button"
+            class="py-2 rounded-lg text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+            AI演習
+          </button>
+          <button id="mode-custom" type="button"
+            class="py-2 rounded-lg text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+            カスタム
+          </button>
+        </div>
+
+        <!-- Panel 1: 共通テスト -->
+        <div id="panel-kyotsu" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Panel 2: 私立 -->
+        <div id="panel-shiritsu" class="hidden grid grid-cols-3 sm:grid-cols-5 gap-2">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Panel 3: AI演習（5分単位） -->
+        <div id="panel-ai" class="hidden flex flex-wrap items-center justify-between gap-3 pt-1">
+          <span class="text-xs font-bold text-slate-600">AI演習（5分単位で設定）</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-ai-minus" type="button" aria-label="5分減らす"
+              class="px-2.5 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold text-xs flex items-center justify-center transition-all">
+              −5
+            </button>
+            <div class="relative flex items-center">
+              <input id="input-ai-minutes" type="number" inputmode="numeric" min="5" max="300" step="5" value="30"
+                class="w-20 h-9 pl-2.5 pr-7 text-center text-sm font-bold text-slate-900 rounded-xl border border-slate-200 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <span class="absolute right-2.5 text-xs font-semibold text-slate-400 pointer-events-none">分</span>
+            </div>
+            <button id="btn-ai-plus" type="button" aria-label="5分増やす"
+              class="px-2.5 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold text-xs flex items-center justify-center transition-all">
+              ＋5
+            </button>
+            <button id="btn-ai-set" type="button"
+              class="h-9 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold transition-all">
+              セット
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel 4: カスタム -->
+        <div id="panel-custom" class="hidden flex flex-wrap items-center justify-between gap-3 pt-1">
+          <span class="text-xs font-bold text-slate-600">1分単位で自由に設定（1〜300分）</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-custom-minus" type="button" aria-label="1分減らす"
+              class="w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold text-base flex items-center justify-center transition-all">
+              −
+            </button>
+            <div class="relative flex items-center">
+              <input id="input-custom-minutes" type="number" inputmode="numeric" min="1" max="300" step="1" value="60"
+                class="w-20 h-9 pl-2.5 pr-7 text-center text-sm font-bold text-slate-900 rounded-xl border border-slate-200 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <span class="absolute right-2.5 text-xs font-semibold text-slate-400 pointer-events-none">分</span>
+            </div>
+            <button id="btn-custom-plus" type="button" aria-label="1分増やす"
+              class="w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold text-base flex items-center justify-center transition-all">
+              ＋
+            </button>
+            <button id="btn-custom-set" type="button"
+              class="h-9 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold transition-all">
+              セット
+            </button>
+          </div>
         </div>
       </div>
 
@@ -193,7 +278,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="relative flex-1">
-            <input id="history-search" type="text" placeholder="過去問名やメモで検索（例: 2024、共通テスト）"
+            <input id="history-search" type="text" placeholder="大学名・科目・過去問名・番号で検索"
               class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="8"></circle>
@@ -209,6 +294,34 @@
               class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors shrink-0">
               書き出し
             </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="history-filter-category" class="block text-[11px] font-bold text-slate-500 mb-1">種類で絞り込み</label>
+            <select id="history-filter-category"
+              class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">すべての種類</option>
+              <option value="共通テスト">共通テスト</option>
+              <option value="私立">私立</option>
+              <option value="AI演習">AI演習</option>
+              <option value="カスタム">カスタム</option>
+            </select>
+          </div>
+          <div>
+            <label for="history-filter-university" class="block text-[11px] font-bold text-slate-500 mb-1">大学名で絞り込み</label>
+            <select id="history-filter-university"
+              class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">すべての大学</option>
+            </select>
+          </div>
+          <div>
+            <label for="history-filter-subject" class="block text-[11px] font-bold text-slate-500 mb-1">科目で絞り込み</label>
+            <select id="history-filter-subject"
+              class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">すべての科目</option>
+            </select>
           </div>
         </div>
 
@@ -243,27 +356,60 @@
         <button id="btn-close-grading" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
       </div>
 
-      <form id="grading-form" class="p-5 space-y-4 overflow-y-auto">
+      <form id="grading-form" class="p-5 space-y-3.5 overflow-y-auto">
+        <!-- 1. 大学名 -->
+        <div>
+          <label for="input-university" class="block text-xs font-bold text-slate-700 mb-1">1. 大学名</label>
+          <select id="input-university" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <!-- Options by JS -->
+          </select>
+          <input id="input-university-other" type="text" placeholder="大学名・模試名を入力"
+            class="hidden mt-2 w-full px-3.5 py-2 text-sm rounded-xl border border-indigo-200 bg-indigo-50/30 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- 2. 科目 & 3. 年度 -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="input-subject" class="block text-xs font-bold text-slate-700 mb-1">科目</label>
+            <label for="input-subject" class="block text-xs font-bold text-slate-700 mb-1">2. 科目</label>
             <select id="input-subject" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <!-- Options by JS -->
             </select>
+            <input id="input-subject-other" type="text" placeholder="科目名を入力"
+              class="hidden mt-2 w-full px-3 py-2 text-sm rounded-xl border border-indigo-200 bg-indigo-50/30 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
-            <label for="input-duration-display" class="block text-xs font-bold text-slate-700 mb-1">所要時間（分:秒）</label>
-            <input id="input-duration-display" type="text" placeholder="例: 54:20"
-              class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label for="input-year" class="block text-xs font-bold text-slate-700 mb-1">3. 年度</label>
+            <select id="input-year" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <!-- Options by JS -->
+            </select>
+            <input id="input-year-other" type="text" placeholder="年度を入力（例: 2015）"
+              class="hidden mt-2 w-full px-3 py-2 text-sm rounded-xl border border-indigo-200 bg-indigo-50/30 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
+        <!-- 過去問名 & 番号(任意) -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label for="input-exam-name" class="block text-xs font-bold text-slate-700 mb-1">
+              過去問名（学部・日程など）
+            </label>
+            <input id="input-exam-name" type="text" placeholder="例: 経済学部 / 本試 / 全学部"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="input-exam-number" class="block text-xs font-bold text-slate-700 mb-1">
+              番号（任意）
+            </label>
+            <input id="input-exam-number" type="text" placeholder="例: No.1"
+              class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <!-- 所要時間 -->
         <div>
-          <label for="input-exam-name" class="block text-xs font-bold text-slate-700 mb-1">
-            過去問名 <span class="text-rose-500">*</span>
-          </label>
-          <input id="input-exam-name" type="text" required placeholder="例: 2024年 共通テスト本試 / 中央大 経済 2023"
-            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label for="input-duration-display" class="block text-xs font-bold text-slate-700 mb-1">所要時間（分:秒）</label>
+          <input id="input-duration-display" type="text" placeholder="例: 54:20"
+            class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -327,6 +473,58 @@
     </div>
   </div>
 
+  <!-- ==================== AUTH MODAL ==================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">アカウント同期</h3>
+          <p class="text-xs text-slate-500">どの端末からでも同じ履歴を見られます</p>
+        </div>
+        <button id="btn-close-auth" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+          <button id="auth-mode-login" type="button"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all">
+            ログイン
+          </button>
+          <button id="auth-mode-signup" type="button"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+            新規アカウント作成
+          </button>
+        </div>
+
+        <form id="auth-form" class="space-y-3.5">
+          <div>
+            <label for="input-auth-name" class="block text-xs font-bold text-slate-700 mb-1">アカウント名</label>
+            <input id="input-auth-name" type="text" required autocomplete="username" placeholder="例: taro_2027"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="input-auth-pin" class="block text-xs font-bold text-slate-700 mb-1">パスワード（数字4桁）</label>
+            <input id="input-auth-pin" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" required
+              placeholder="例: 1234"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 tracking-widest tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <p id="auth-hint" class="text-[11px] text-slate-500">
+            作成したアカウント名と4桁のパスワードを入力してください。
+          </p>
+
+          <div id="auth-error" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+          <button id="btn-auth-submit" type="submit"
+            class="w-full py-3 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors">
+            ログインする
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
     <div id="toast-inner" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg"></div>
@@ -335,22 +533,87 @@
   <script>
     (() => {
       const STORAGE_KEY = 'kakomon_timer_history_v1';
+      const AUTH_SESSION_KEY = 'kakomon_timer_auth_v1';
+
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyANz9y9V4bF-Fb81Pyvp9DUSbKKpWKHmQA",
+        authDomain: "kakomon-timer.firebaseapp.com",
+        projectId: "kakomon-timer",
+        storageBucket: "kakomon-timer.firebasestorage.app",
+        messagingSenderId: "801594588869",
+        appId: "1:801594588869:web:c259855ebe3ae97febfaac"
+      };
+
+      let db = null;
+      try {
+        if (window.firebase && !firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        if (window.firebase) {
+          db = firebase.firestore();
+        }
+      } catch (e) {
+        db = null;
+      }
       const RING_CIRCUMFERENCE = 2 * Math.PI * 98; // ~615.75
 
-      const PRESETS = [
-        { id: 'nihonshi', name: '日本史', minutes: 60, defaultMax: 100, color: 'amber' },
-        { id: 'eng_r', name: '英語(R)', minutes: 80, defaultMax: 100, color: 'indigo' },
-        { id: 'eng_l', name: '英語(L)', minutes: 30, defaultMax: 100, color: 'sky' },
-        { id: 'eng_chuo', name: '英語(中央経済)', minutes: 90, defaultMax: 150, color: 'violet' },
-        { id: 'kokugo_kyotsu', name: '国語(共)', minutes: 90, defaultMax: 200, color: 'emerald' },
-        { id: 'kokugo_chuo', name: '国語(中央経済)', minutes: 60, defaultMax: 100, color: 'teal' },
+      const KYOTSU_PRESETS = [
+        { id: 'kyotsu_kokugo', name: '国語', minutes: 90, defaultMax: 200 },
+        { id: 'kyotsu_eng_r', name: '英語(R)', minutes: 80, defaultMax: 100 },
+        { id: 'kyotsu_eng_l', name: '英語(L)', minutes: 30, defaultMax: 100 },
+        { id: 'kyotsu_nihonshi', name: '日本史', minutes: 60, defaultMax: 100 },
+      ];
+
+      const SHIRITSU_PRESETS = [
+        { id: 'shiritsu_60', name: '私立 60分', minutes: 60, defaultMax: 100 },
+        { id: 'shiritsu_70', name: '私立 70分', minutes: 70, defaultMax: 100 },
+        { id: 'shiritsu_80', name: '私立 80分', minutes: 80, defaultMax: 100 },
+        { id: 'shiritsu_90', name: '私立 90分', minutes: 90, defaultMax: 100 },
+        { id: 'shiritsu_100', name: '私立 100分', minutes: 100, defaultMax: 150 },
+      ];
+
+      const PRESETS = [...KYOTSU_PRESETS, ...SHIRITSU_PRESETS];
+
+      const UNIVERSITIES = [
+        '共通テスト',
+        '明治大学',
+        '青山学院大学',
+        '立教大学',
+        '中央大学',
+        '法政大学',
+        '学習院大学',
+        '成蹊大学',
+        '明治学院大学',
+        '獨協大学',
+        '國學院大学',
+        '武蔵大学',
+        '東洋大学',
+        '専修大学',
+        'その他(入力)',
+      ];
+
+      const GRADING_SUBJECTS = [
+        '日本史',
+        '国語',
+        '英語(R)',
+        '英語(L)',
+        '英語',
+        'その他(入力)',
+      ];
+
+      const YEARS = [
+        '2026', '2025', '2024', '2023', '2022', '2021',
+        '2020', '2019', '2018', '2017', '2016', 'その他(入力)',
       ];
 
       // State
       let state = {
         activeTab: 'timer',
-        selectedPresetId: 'nihonshi',
-        targetSeconds: 60 * 60,
+        timerMode: 'kyotsu', // 'kyotsu' | 'shiritsu' | 'custom'
+        selectedPresetId: 'kyotsu_kokugo',
+        aiMinutes: 30,
+        customMinutes: 60,
+        targetSeconds: 90 * 60,
         elapsedMs: 0,
         isRunning: false,
         lastTickAt: null,
@@ -358,10 +621,15 @@
         overtimeAlerted: false,
         laps: [], // { index, label, splitMs, totalMs }
         history: [], // { id, createdAt, subjectId, subjectName, targetSeconds, elapsedSeconds, examName, score, maxScore, laps, memo }
+        filterCategory: 'all',
+        filterUniversity: 'all',
         filterSubject: 'all',
         searchQuery: '',
         expandedHistoryIds: new Set(),
+        authMode: 'login', // 'login' | 'signup'
+        currentUser: null, // { accountName, accountKey }
       };
+      let unsubscribeFirestore = null;
 
       let timerInterval = null;
       let confirmCallback = null;
@@ -375,7 +643,22 @@
         viewHistory: document.getElementById('view-history'),
         historyBadge: document.getElementById('history-badge'),
 
-        presetGrid: document.getElementById('preset-grid'),
+        modeKyotsu: document.getElementById('mode-kyotsu'),
+        modeShiritsu: document.getElementById('mode-shiritsu'),
+        modeAi: document.getElementById('mode-ai'),
+        modeCustom: document.getElementById('mode-custom'),
+        panelKyotsu: document.getElementById('panel-kyotsu'),
+        panelShiritsu: document.getElementById('panel-shiritsu'),
+        panelAi: document.getElementById('panel-ai'),
+        panelCustom: document.getElementById('panel-custom'),
+        btnAiMinus: document.getElementById('btn-ai-minus'),
+        btnAiPlus: document.getElementById('btn-ai-plus'),
+        inputAiMinutes: document.getElementById('input-ai-minutes'),
+        btnAiSet: document.getElementById('btn-ai-set'),
+        btnCustomMinus: document.getElementById('btn-custom-minus'),
+        btnCustomPlus: document.getElementById('btn-custom-plus'),
+        inputCustomMinutes: document.getElementById('input-custom-minutes'),
+        btnCustomSet: document.getElementById('btn-custom-set'),
         btnSoundToggle: document.getElementById('btn-sound-toggle'),
         soundIcon: document.getElementById('sound-icon'),
         soundLabel: document.getElementById('sound-label'),
@@ -404,6 +687,9 @@
         statTotalTime: document.getElementById('stat-total-time'),
         statAvgRate: document.getElementById('stat-avg-rate'),
         historySearch: document.getElementById('history-search'),
+        historyFilterCategory: document.getElementById('history-filter-category'),
+        historyFilterUniversity: document.getElementById('history-filter-university'),
+        historyFilterSubject: document.getElementById('history-filter-subject'),
         btnManualRecord: document.getElementById('btn-manual-record'),
         btnExportJson: document.getElementById('btn-export-json'),
         historySubjectFilters: document.getElementById('history-subject-filters'),
@@ -414,9 +700,15 @@
         gradingForm: document.getElementById('grading-form'),
         btnCloseGrading: document.getElementById('btn-close-grading'),
         btnCancelGrading: document.getElementById('btn-cancel-grading'),
+        inputUniversity: document.getElementById('input-university'),
+        inputUniversityOther: document.getElementById('input-university-other'),
         inputSubject: document.getElementById('input-subject'),
+        inputSubjectOther: document.getElementById('input-subject-other'),
+        inputYear: document.getElementById('input-year'),
+        inputYearOther: document.getElementById('input-year-other'),
         inputDurationDisplay: document.getElementById('input-duration-display'),
         inputExamName: document.getElementById('input-exam-name'),
+        inputExamNumber: document.getElementById('input-exam-number'),
         inputScore: document.getElementById('input-score'),
         inputMaxScore: document.getElementById('input-max-score'),
         inputMemo: document.getElementById('input-memo'),
@@ -429,6 +721,20 @@
         confirmMessage: document.getElementById('confirm-message'),
         confirmCancel: document.getElementById('confirm-cancel'),
         confirmOk: document.getElementById('confirm-ok'),
+
+        btnAccount: document.getElementById('btn-account'),
+        accountDot: document.getElementById('account-dot'),
+        accountLabel: document.getElementById('account-label'),
+        authModal: document.getElementById('auth-modal'),
+        btnCloseAuth: document.getElementById('btn-close-auth'),
+        authModeLogin: document.getElementById('auth-mode-login'),
+        authModeSignup: document.getElementById('auth-mode-signup'),
+        authForm: document.getElementById('auth-form'),
+        inputAuthName: document.getElementById('input-auth-name'),
+        inputAuthPin: document.getElementById('input-auth-pin'),
+        authHint: document.getElementById('auth-hint'),
+        authError: document.getElementById('auth-error'),
+        btnAuthSubmit: document.getElementById('btn-auth-submit'),
 
         toast: document.getElementById('toast'),
         toastInner: document.getElementById('toast-inner'),
@@ -454,6 +760,232 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
         } catch (e) {
           // ignore storage quota or sandbox errors
+        }
+      }
+
+      async function hashText(text) {
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const data = new TextEncoder().encode(text);
+            const buf = await window.crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (e) {}
+        // Simple fallback hash
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          h ^= text.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'h_' + (h >>> 0).toString(16);
+      }
+
+      async function makeAccountKey(name) {
+        const normalized = name.trim().toLowerCase();
+        return await hashText('acct:' + normalized);
+      }
+
+      function renderAccountUI() {
+        if (state.currentUser) {
+          el.accountDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          el.accountLabel.textContent = state.currentUser.accountName;
+          el.btnAccount.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors flex items-center gap-1.5';
+        } else {
+          el.accountDot.className = 'w-2 h-2 rounded-full bg-slate-300';
+          el.accountLabel.textContent = 'ログイン';
+          el.btnAccount.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5';
+        }
+      }
+
+      function startCloudSync(accountKey) {
+        if (!db) return;
+        if (unsubscribeFirestore) {
+          unsubscribeFirestore();
+          unsubscribeFirestore = null;
+        }
+        unsubscribeFirestore = db
+          .collection('accounts')
+          .doc(accountKey)
+          .collection('records')
+          .orderBy('createdAt', 'desc')
+          .onSnapshot((snapshot) => {
+            const cloudRecords = [];
+            snapshot.forEach((doc) => {
+              cloudRecords.push(doc.data());
+            });
+            state.history = cloudRecords;
+            renderHistory();
+          }, () => {
+            showToast('クラウド同期の読み込みに失敗しました');
+          });
+      }
+
+      async function saveRecordToCloud(record) {
+        if (!db || !state.currentUser) return;
+        try {
+          await db
+            .collection('accounts')
+            .doc(state.currentUser.accountKey)
+            .collection('records')
+            .doc(record.id)
+            .set(record);
+        } catch (e) {
+          showToast('クラウド保存に失敗しました');
+        }
+      }
+
+      async function deleteRecordFromCloud(recordId) {
+        if (!db || !state.currentUser) return;
+        try {
+          await db
+            .collection('accounts')
+            .doc(state.currentUser.accountKey)
+            .collection('records')
+            .doc(recordId)
+            .delete();
+        } catch (e) {
+          showToast('クラウド削除に失敗しました');
+        }
+      }
+
+      function setAuthMode(mode) {
+        state.authMode = mode;
+        el.authError.classList.add('hidden');
+        if (mode === 'login') {
+          el.authModeLogin.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all';
+          el.authModeSignup.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+          el.authHint.textContent = '作成したアカウント名と4桁のパスワードを入力してください。';
+          el.btnAuthSubmit.textContent = 'ログインする';
+        } else {
+          el.authModeSignup.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all';
+          el.authModeLogin.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+          el.authHint.textContent = '好きなアカウント名と数字4桁を決めて作成します（この端末の履歴も自動で引き継がれます）。';
+          el.btnAuthSubmit.textContent = 'アカウントを作成して同期';
+        }
+      }
+
+      function openAuthModal() {
+        setAuthMode('login');
+        el.inputAuthName.value = '';
+        el.inputAuthPin.value = '';
+        el.authModal.classList.remove('hidden');
+        setTimeout(() => el.inputAuthName.focus(), 50);
+      }
+
+      function closeAuthModal() {
+        el.authModal.classList.add('hidden');
+      }
+
+      function showAuthError(msg) {
+        el.authError.textContent = msg;
+        el.authError.classList.remove('hidden');
+      }
+
+      async function handleAuthSubmit(e) {
+        e.preventDefault();
+        if (!db) {
+          showAuthError('クラウド接続の準備ができていません。ネットワークを確認してください。');
+          return;
+        }
+        const accountName = el.inputAuthName.value.trim();
+        const pin = el.inputAuthPin.value.trim();
+        if (!accountName) {
+          showAuthError('アカウント名を入力してください');
+          return;
+        }
+        if (!/^\d{4}$/.test(pin)) {
+          showAuthError('パスワードは4桁の数字で入力してください');
+          return;
+        }
+
+        el.btnAuthSubmit.disabled = true;
+        el.btnAuthSubmit.textContent = '処理中...';
+        el.authError.classList.add('hidden');
+
+        try {
+          const accountKey = await makeAccountKey(accountName);
+          const pinHash = await hashText(`pin:${accountKey}:${pin}`);
+          const docRef = db.collection('accounts').doc(accountKey);
+          const snap = await docRef.get();
+
+          if (state.authMode === 'signup') {
+            if (snap.exists) {
+              showAuthError('このアカウント名はすでに使われています。別の名前か「ログイン」をお試しください。');
+              return;
+            }
+            await docRef.set({
+              accountName,
+              pinHash,
+              createdAt: new Date().toISOString(),
+            });
+            // Migrate existing local history to cloud
+            if (state.history.length > 0) {
+              const batch = db.batch();
+              state.history.forEach((rec) => {
+                const recRef = docRef.collection('records').doc(rec.id);
+                batch.set(recRef, rec);
+              });
+              await batch.commit();
+            }
+            state.currentUser = { accountName, accountKey };
+            try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ accountName, accountKey, pinHash })); } catch (err) {}
+            renderAccountUI();
+            startCloudSync(accountKey);
+            closeAuthModal();
+            showToast(`「${accountName}」を作成して同期しました！`);
+          } else {
+            if (!snap.exists) {
+              showAuthError('アカウントが見つかりません。「新規アカウント作成」から登録してください。');
+              return;
+            }
+            const data = snap.data();
+            if (data.pinHash !== pinHash) {
+              showAuthError('パスワードが違います。');
+              return;
+            }
+            state.currentUser = { accountName: data.accountName || accountName, accountKey };
+            try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ accountName: state.currentUser.accountName, accountKey, pinHash })); } catch (err) {}
+            renderAccountUI();
+            startCloudSync(accountKey);
+            closeAuthModal();
+            showToast(`「${state.currentUser.accountName}」でログインしました！`);
+          }
+        } catch (err) {
+          showAuthError('通信エラーが発生しました。Firestoreの設定（テストモード）を確認してください。');
+        } finally {
+          el.btnAuthSubmit.disabled = false;
+          setAuthMode(state.authMode);
+        }
+      }
+
+      function logoutAccount() {
+        if (unsubscribeFirestore) {
+          unsubscribeFirestore();
+          unsubscribeFirestore = null;
+        }
+        state.currentUser = null;
+        try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+        loadHistory();
+        renderAccountUI();
+        renderHistory();
+        showToast('ログアウトしました');
+      }
+
+      async function restoreSession() {
+        if (!db) return;
+        try {
+          const raw = localStorage.getItem(AUTH_SESSION_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (!saved || !saved.accountKey || !saved.pinHash) return;
+          const snap = await db.collection('accounts').doc(saved.accountKey).get();
+          if (snap.exists && snap.data().pinHash === saved.pinHash) {
+            state.currentUser = { accountName: snap.data().accountName || saved.accountName, accountKey: saved.accountKey };
+            renderAccountUI();
+            startCloudSync(saved.accountKey);
+          }
+        } catch (e) {
+          // ignore auto-restore failure
         }
       }
 
@@ -540,7 +1072,63 @@
       }
 
       function getCurrentPreset() {
-        return PRESETS.find((p) => p.id === state.selectedPresetId) || PRESETS[0];
+        if (state.selectedPresetId === 'ai') {
+          return { id: 'ai', name: 'AI演習', category: 'AI演習', minutes: state.aiMinutes, defaultMax: 100 };
+        }
+        if (state.selectedPresetId === 'custom') {
+          return { id: 'custom', name: 'カスタム', category: 'カスタム', minutes: state.customMinutes, defaultMax: 100 };
+        }
+        const found = PRESETS.find((p) => p.id === state.selectedPresetId) || PRESETS[0];
+        if (found.id.startsWith('kyotsu_')) {
+          return { ...found, category: '共通テスト', displayLabel: `共通テスト ${found.name}` };
+        }
+        if (found.id.startsWith('shiritsu_')) {
+          return { ...found, category: '私立', displayLabel: found.name };
+        }
+        return { ...found, category: 'カスタム', displayLabel: found.name };
+      }
+
+      function switchTimerMode(mode) {
+        state.timerMode = mode;
+        const activeCls = 'py-2 rounded-lg text-[11px] sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm';
+        const inactiveCls = 'py-2 rounded-lg text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+
+        el.modeKyotsu.className = mode === 'kyotsu' ? activeCls : inactiveCls;
+        el.modeShiritsu.className = mode === 'shiritsu' ? activeCls : inactiveCls;
+        el.modeAi.className = mode === 'ai' ? activeCls : inactiveCls;
+        el.modeCustom.className = mode === 'custom' ? activeCls : inactiveCls;
+
+        el.panelKyotsu.classList.toggle('hidden', mode !== 'kyotsu');
+        el.panelShiritsu.classList.toggle('hidden', mode !== 'shiritsu');
+        el.panelAi.classList.toggle('hidden', mode !== 'ai');
+        el.panelCustom.classList.toggle('hidden', mode !== 'custom');
+      }
+
+      function applyAiMinutes(mins, silent = false) {
+        const rounded = Math.round((Number(mins) || 5) / 5) * 5;
+        const clamped = Math.min(300, Math.max(5, rounded));
+        el.inputAiMinutes.value = clamped;
+        const doApply = () => {
+          stopTimerInterval();
+          state.isRunning = false;
+          state.selectedPresetId = 'ai';
+          state.aiMinutes = clamped;
+          state.targetSeconds = clamped * 60;
+          state.elapsedMs = 0;
+          state.overtimeAlerted = false;
+          state.laps = [];
+          renderAllTimer();
+          if (!silent) showToast(`AI演習（${clamped}分）をセットしました`);
+        };
+        if (state.elapsedMs > 0 || state.laps.length > 0) {
+          openConfirm(
+            'AI演習の時間をセットしますか？',
+            '現在の計測時間とラップ記録はリセットされます。',
+            doApply
+          );
+        } else {
+          doApply();
+        }
       }
 
       // Timer logic
@@ -550,22 +1138,50 @@
           state.isRunning = false;
           state.selectedPresetId = presetId;
           const preset = getCurrentPreset();
+          state.customMinutes = preset.minutes;
+          el.inputCustomMinutes.value = preset.minutes;
           state.targetSeconds = preset.minutes * 60;
           state.elapsedMs = 0;
           state.overtimeAlerted = false;
           state.laps = [];
           renderAllTimer();
-          showToast(`${preset.name}（${preset.minutes}分）をセットしました`);
+          showToast(`${preset.displayLabel || preset.name}（${preset.minutes}分）をセットしました`);
         };
 
         if (state.elapsedMs > 0 || state.laps.length > 0) {
           openConfirm(
-            '科目を切り替えますか？',
+            '設定を切り替えますか？',
             '現在の計測時間とラップ記録はリセットされます。',
             doSelect
           );
         } else {
           doSelect();
+        }
+      }
+
+      function applyCustomMinutes(mins, silent = false) {
+        const clamped = Math.min(300, Math.max(1, Math.round(Number(mins) || 1)));
+        el.inputCustomMinutes.value = clamped;
+        const doApply = () => {
+          stopTimerInterval();
+          state.isRunning = false;
+          state.selectedPresetId = 'custom';
+          state.customMinutes = clamped;
+          state.targetSeconds = clamped * 60;
+          state.elapsedMs = 0;
+          state.overtimeAlerted = false;
+          state.laps = [];
+          renderAllTimer();
+          if (!silent) showToast(`カスタム（${clamped}分）をセットしました`);
+        };
+        if (state.elapsedMs > 0 || state.laps.length > 0) {
+          openConfirm(
+            'カスタム時間をセットしますか？',
+            '現在の計測時間とラップ記録はリセットされます。',
+            doApply
+          );
+        } else {
+          doApply();
         }
       }
 
@@ -648,19 +1264,33 @@
 
       // Render functions
       function renderPresets() {
-        el.presetGrid.innerHTML = PRESETS.map((p) => {
+        el.panelKyotsu.innerHTML = KYOTSU_PRESETS.map((p) => {
           const active = p.id === state.selectedPresetId;
           return `
             <button type="button" data-preset-id="${p.id}"
-              class="preset-btn text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+              class="preset-btn text-left px-3 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-1.5 ${
                 active
                   ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
                   : 'bg-slate-50/70 text-slate-800 border-slate-200 hover:bg-indigo-50/60 hover:border-indigo-200'
               }">
               <span class="font-bold text-xs sm:text-sm truncate">${p.name}</span>
-              <span class="text-xs font-bold tabular-nums px-2 py-0.5 rounded-lg shrink-0 ${
+              <span class="text-xs font-bold tabular-nums px-1.5 py-0.5 rounded-lg shrink-0 ${
                 active ? 'bg-white/20 text-white' : 'bg-white text-slate-600 border border-slate-200'
               }">${p.minutes}分</span>
+            </button>
+          `;
+        }).join('');
+
+        el.panelShiritsu.innerHTML = SHIRITSU_PRESETS.map((p) => {
+          const active = p.id === state.selectedPresetId;
+          return `
+            <button type="button" data-preset-id="${p.id}"
+              class="preset-btn py-2.5 px-2 rounded-xl border transition-all text-center font-bold text-xs sm:text-sm tabular-nums ${
+                active
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                  : 'bg-slate-50/70 text-slate-800 border-slate-200 hover:bg-indigo-50/60 hover:border-indigo-200'
+              }">
+              ${p.minutes}分
             </button>
           `;
         }).join('');
@@ -668,7 +1298,7 @@
 
       function renderTimerDisplay() {
         const preset = getCurrentPreset();
-        el.currentSubjectBadge.textContent = preset.name;
+        el.currentSubjectBadge.textContent = preset.displayLabel || preset.name;
         el.currentTargetLabel.textContent = `設定: ${preset.minutes}分`;
 
         const elapsedSec = Math.floor(state.elapsedMs / 1000);
@@ -765,6 +1395,12 @@
         renderLaps();
       }
 
+      function syncOtherInputs() {
+        el.inputUniversityOther.classList.toggle('hidden', el.inputUniversity.value !== 'その他(入力)');
+        el.inputSubjectOther.classList.toggle('hidden', el.inputSubject.value !== 'その他(入力)');
+        el.inputYearOther.classList.toggle('hidden', el.inputYear.value !== 'その他(入力)');
+      }
+
       // Grading modal
       function openGradingModal(isManual = false) {
         if (state.isRunning) {
@@ -772,15 +1408,44 @@
         }
         const preset = getCurrentPreset();
 
-        // Populate subject select
-        el.inputSubject.innerHTML = PRESETS.map(
-          (p) => `<option value="${p.id}">${p.name}（${p.minutes}分）</option>`
+        el.inputUniversity.innerHTML = UNIVERSITIES.map(
+          (u) => `<option value="${u}">${u}</option>`
         ).join('');
-        el.inputSubject.value = preset.id;
+        el.inputSubject.innerHTML = GRADING_SUBJECTS.map(
+          (sub) => `<option value="${sub}">${sub}</option>`
+        ).join('');
+        el.inputYear.innerHTML = YEARS.map(
+          (y) => `<option value="${y}">${y === 'その他(入力)' ? y : `${y}年`}</option>`
+        ).join('');
+
+        // Smart defaults from active preset
+        if (preset.id.startsWith('kyotsu_')) {
+          el.inputUniversity.value = '共通テスト';
+          const subMap = {
+            kyotsu_kokugo: '国語',
+            kyotsu_eng_r: '英語(R)',
+            kyotsu_eng_l: '英語(L)',
+            kyotsu_nihonshi: '日本史',
+          };
+          el.inputSubject.value = subMap[preset.id] || '国語';
+        } else if (preset.id.startsWith('shiritsu_')) {
+          el.inputUniversity.value = '明治大学';
+          el.inputSubject.value = '英語';
+        } else {
+          el.inputUniversity.value = '共通テスト';
+          el.inputSubject.value = '日本史';
+        }
+        el.inputYear.value = '2025';
+
+        el.inputUniversityOther.value = '';
+        el.inputSubjectOther.value = '';
+        el.inputYearOther.value = '';
+        syncOtherInputs();
 
         const elapsedSec = isManual ? preset.minutes * 60 : Math.floor(state.elapsedMs / 1000);
         el.inputDurationDisplay.value = formatSeconds(elapsedSec);
         el.inputExamName.value = '';
+        el.inputExamNumber.value = '';
         el.inputScore.value = '';
         el.inputMaxScore.value = preset.defaultMax;
         el.inputMemo.value = '';
@@ -812,25 +1477,49 @@
 
       function handleSaveRecord(e) {
         e.preventDefault();
-        const subjectId = el.inputSubject.value;
-        const preset = PRESETS.find((p) => p.id === subjectId) || PRESETS[0];
-        const examName = el.inputExamName.value.trim();
+        const preset = getCurrentPreset();
+        const university = el.inputUniversity.value === 'その他(入力)'
+          ? el.inputUniversityOther.value.trim()
+          : el.inputUniversity.value;
+        const subjectName = el.inputSubject.value === 'その他(入力)'
+          ? el.inputSubjectOther.value.trim()
+          : el.inputSubject.value;
+        const year = el.inputYear.value === 'その他(入力)'
+          ? el.inputYearOther.value.trim()
+          : el.inputYear.value;
+
+        if (!university || !subjectName || !year) {
+          showToast('「その他(入力)」の項目を入力してください');
+          return;
+        }
+
+        const rawExamName = el.inputExamName.value.trim();
+        const examNumber = el.inputExamNumber.value.trim();
+        const examName = rawExamName || `${university} ${year}年 ${subjectName}`;
         const score = parseFloat(el.inputScore.value);
         const maxScore = parseFloat(el.inputMaxScore.value) || 100;
         const elapsedSeconds = parseDurationString(el.inputDurationDisplay.value);
         const memo = el.inputMemo.value.trim();
         const isManual = el.gradingModal.dataset.manual === '1';
 
-        if (!examName || isNaN(score)) {
-          showToast('過去問名と点数を入力してください');
+        if (isNaN(score)) {
+          showToast('点数を入力してください');
           return;
         }
+
+        const timerCategory = isManual
+          ? (university === '共通テスト' ? '共通テスト' : '私立')
+          : (preset.category || 'カスタム');
 
         const record = {
           id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           createdAt: new Date().toISOString(),
-          subjectId: preset.id,
-          subjectName: preset.name,
+          timerCategory,
+          subjectId: subjectName,
+          subjectName,
+          university,
+          year,
+          examNumber,
           targetSeconds: preset.minutes * 60,
           elapsedSeconds,
           examName,
@@ -841,7 +1530,11 @@
         };
 
         state.history.unshift(record);
-        saveHistory();
+        if (state.currentUser && db) {
+          saveRecordToCloud(record);
+        } else {
+          saveHistory();
+        }
         closeGradingModal();
 
         if (!isManual) {
@@ -880,28 +1573,60 @@
           : `${totalMins}分`;
         el.statAvgRate.textContent = avgRate !== null ? `${avgRate}%` : '--%';
 
+        // Populate University & Subject dropdowns (include any custom values from history)
+        const uniSet = new Set(UNIVERSITIES.filter((u) => u !== 'その他(入力)'));
+        const subSet = new Set(GRADING_SUBJECTS.filter((sub) => sub !== 'その他(入力)'));
+        state.history.forEach((r) => {
+          if (r.university) uniSet.add(r.university);
+          if (r.subjectName) subSet.add(r.subjectName);
+        });
+
+        el.historyFilterUniversity.innerHTML = [
+          '<option value="all">すべての大学</option>',
+          ...[...uniSet].map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`),
+        ].join('');
+        el.historyFilterUniversity.value = state.filterUniversity;
+
+        el.historyFilterSubject.innerHTML = [
+          '<option value="all">すべての科目</option>',
+          ...[...subSet].map((sub) => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`),
+        ].join('');
+        el.historyFilterSubject.value = state.filterSubject;
+
         // Filter chips
-        const filterOptions = [{ id: 'all', name: 'すべて' }, ...PRESETS];
-        el.historySubjectFilters.innerHTML = filterOptions.map((opt) => {
-          const active = state.filterSubject === opt.id;
+        const filterSubjects = ['all', ...subSet];
+        el.historySubjectFilters.innerHTML = filterSubjects.map((sub) => {
+          const active = state.filterSubject === sub;
+          const label = sub === 'all' ? 'すべて' : sub;
           return `
-            <button type="button" data-filter-subject="${opt.id}"
+            <button type="button" data-filter-subject="${escapeHtml(sub)}"
               class="filter-chip px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
                 active
                   ? 'bg-indigo-600 text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }">
-              ${opt.name}
+              ${escapeHtml(label)}
             </button>
           `;
         }).join('');
 
+        el.historyFilterCategory.value = state.filterCategory;
+
         // Filtered records
         const q = state.searchQuery.trim().toLowerCase();
         const filtered = state.history.filter((r) => {
-          if (state.filterSubject !== 'all' && r.subjectId !== state.filterSubject) return false;
+          if (state.filterCategory !== 'all') {
+            if ((r.timerCategory || '') !== state.filterCategory) return false;
+          }
+          if (state.filterUniversity !== 'all') {
+            if ((r.university || '') !== state.filterUniversity) return false;
+          }
+          if (state.filterSubject !== 'all') {
+            const sub = (r.subjectName || '');
+            if (sub !== state.filterSubject && !sub.startsWith(state.filterSubject)) return false;
+          }
           if (q) {
-            const hay = `${r.examName} ${r.subjectName} ${r.memo || ''}`.toLowerCase();
+            const hay = `${r.timerCategory || ''} ${r.university || ''} ${r.year || ''} ${r.examNumber || ''} ${r.examName} ${r.subjectName} ${r.memo || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -925,11 +1650,24 @@
               <div class="p-4 sm:p-5">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                   <div class="space-y-1 min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${r.timerCategory ? (() => {
+                        const catStyle = r.timerCategory === '共通テスト'
+                          ? 'bg-sky-50 text-sky-700 border-sky-200'
+                          : r.timerCategory === '私立'
+                          ? 'bg-violet-50 text-violet-700 border-violet-200'
+                          : r.timerCategory === 'AI演習'
+                          ? 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200'
+                          : 'bg-slate-100 text-slate-700 border-slate-200';
+                        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${catStyle}">${escapeHtml(r.timerCategory)}</span>`;
+                      })() : ''}
+                      ${r.university ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(r.university)}</span>` : ''}
+                      ${r.year ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(r.year)}年</span>` : ''}
                       <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                         ${escapeHtml(r.subjectName)}
                       </span>
-                      <span class="text-xs text-slate-400 tabular-nums">${formatDateJP(r.createdAt)}</span>
+                      ${r.examNumber ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
+                      <span class="text-xs text-slate-400 tabular-nums ml-1">${formatDateJP(r.createdAt)}</span>
                     </div>
                     <h3 class="text-base font-bold text-slate-900 break-words">${escapeHtml(r.examName)}</h3>
                   </div>
@@ -1051,9 +1789,52 @@
       el.tabTimer.addEventListener('click', () => switchTab('timer'));
       el.tabHistory.addEventListener('click', () => switchTab('history'));
 
-      el.presetGrid.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-preset-id]');
-        if (btn) selectPreset(btn.dataset.presetId);
+      el.modeKyotsu.addEventListener('click', () => switchTimerMode('kyotsu'));
+      el.modeShiritsu.addEventListener('click', () => switchTimerMode('shiritsu'));
+      el.modeAi.addEventListener('click', () => switchTimerMode('ai'));
+      el.modeCustom.addEventListener('click', () => switchTimerMode('custom'));
+
+      el.btnAiMinus.addEventListener('click', () => {
+        const cur = parseInt(el.inputAiMinutes.value, 10) || 5;
+        applyAiMinutes(cur - 5, true);
+      });
+      el.btnAiPlus.addEventListener('click', () => {
+        const cur = parseInt(el.inputAiMinutes.value, 10) || 5;
+        applyAiMinutes(cur + 5, true);
+      });
+      el.btnAiSet.addEventListener('click', () => {
+        applyAiMinutes(el.inputAiMinutes.value, false);
+      });
+      el.inputAiMinutes.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyAiMinutes(el.inputAiMinutes.value, false);
+        }
+      });
+
+      [el.panelKyotsu, el.panelShiritsu].forEach((panel) => {
+        panel.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-preset-id]');
+          if (btn) selectPreset(btn.dataset.presetId);
+        });
+      });
+
+      el.btnCustomMinus.addEventListener('click', () => {
+        const cur = parseInt(el.inputCustomMinutes.value, 10) || 1;
+        applyCustomMinutes(cur - 1, true);
+      });
+      el.btnCustomPlus.addEventListener('click', () => {
+        const cur = parseInt(el.inputCustomMinutes.value, 10) || 1;
+        applyCustomMinutes(cur + 1, true);
+      });
+      el.btnCustomSet.addEventListener('click', () => {
+        applyCustomMinutes(el.inputCustomMinutes.value, false);
+      });
+      el.inputCustomMinutes.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyCustomMinutes(el.inputCustomMinutes.value, false);
+        }
       });
 
       el.btnSoundToggle.addEventListener('click', () => {
@@ -1081,15 +1862,31 @@
       el.gradingModal.addEventListener('click', (e) => {
         if (e.target === el.gradingModal) closeGradingModal();
       });
+      el.inputUniversity.addEventListener('change', syncOtherInputs);
+      el.inputYear.addEventListener('change', syncOtherInputs);
       el.inputSubject.addEventListener('change', () => {
-        const p = PRESETS.find((x) => x.id === el.inputSubject.value);
-        if (p) el.inputMaxScore.value = p.defaultMax;
+        syncOtherInputs();
+        if (el.inputSubject.value === '国語' && el.inputUniversity.value === '共通テスト') {
+          el.inputMaxScore.value = 200;
+        }
       });
       el.gradingForm.addEventListener('submit', handleSaveRecord);
 
       // History events
       el.historySearch.addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
+        renderHistory();
+      });
+      el.historyFilterCategory.addEventListener('change', (e) => {
+        state.filterCategory = e.target.value;
+        renderHistory();
+      });
+      el.historyFilterUniversity.addEventListener('change', (e) => {
+        state.filterUniversity = e.target.value;
+        renderHistory();
+      });
+      el.historyFilterSubject.addEventListener('change', (e) => {
+        state.filterSubject = e.target.value;
         renderHistory();
       });
       el.btnManualRecord.addEventListener('click', () => openGradingModal(true));
@@ -1124,7 +1921,11 @@
             () => {
               state.history = state.history.filter((r) => r.id !== id);
               state.expandedHistoryIds.delete(id);
-              saveHistory();
+              if (state.currentUser && db) {
+                deleteRecordFromCloud(id);
+              } else {
+                saveHistory();
+              }
               renderHistory();
               showToast('削除しました');
             }
@@ -1140,10 +1941,33 @@
         if (cb) cb();
       });
 
+      // Auth events
+      el.btnAccount.addEventListener('click', () => {
+        if (state.currentUser) {
+          openConfirm(
+            `ログイン中: ${state.currentUser.accountName}`,
+            'ログアウトしますか？（クラウド上の履歴は消えません）',
+            logoutAccount
+          );
+        } else {
+          openAuthModal();
+        }
+      });
+      el.btnCloseAuth.addEventListener('click', closeAuthModal);
+      el.authModal.addEventListener('click', (e) => {
+        if (e.target === el.authModal) closeAuthModal();
+      });
+      el.authModeLogin.addEventListener('click', () => setAuthMode('login'));
+      el.authModeSignup.addEventListener('click', () => setAuthMode('signup'));
+      el.authForm.addEventListener('submit', handleAuthSubmit);
+
       // Initialize
+      switchTimerMode('kyotsu');
       loadHistory();
+      renderAccountUI();
       renderAllTimer();
       renderHistory();
+      restoreSession();
     })();
   </script>
 </body>
