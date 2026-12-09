@@ -34,6 +34,20 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- ==================== MAINTENANCE SCREEN ==================== -->
+  <div id="maintenance-screen" class="hidden fixed inset-0 z-[100] bg-slate-50 flex items-center justify-center p-6">
+    <div id="maintenance-box" class="text-center space-y-3 select-none">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm animate-pulse-soft">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path d="M12 9v4l2.5 2.5"></path>
+          <path d="M9 2h6"></path>
+        </svg>
+      </div>
+      <p class="text-2xl font-extrabold text-slate-900 tracking-tight">更新中</p>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
     <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
@@ -642,8 +656,24 @@
         </div>
 
         <div id="group-tabs-list" class="flex flex-wrap gap-1.5">
-       <!-- Joined group chips rendered by JS -->
-                  </div>
+          <!-- Joined group chips rendered by JS -->
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-800">グループに自分の成績を表示する</span>
+              <span id="group-optin-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">ON</span>
+            </div>
+            <p id="group-optin-desc" class="text-[11px] text-slate-500 mt-0.5">
+              あなたの過去問成績が同じグループのメンバーに表示されます
+            </p>
+          </div>
+          <button id="btn-group-optin" type="button" role="switch" aria-checked="true"
+            class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-indigo-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            <span id="group-optin-knob" class="pointer-events-none inline-block h-6 w-6 transform translate-x-5 rounded-full bg-white shadow ring-0 transition duration-200"></span>
+          </button>
+        </div>
       </div>
 
       <!-- Join / Create Group Card -->
@@ -772,6 +802,139 @@
       </div>
     </section>
   </main>
+
+  <!-- ==================== ADMIN VIEW ==================== -->
+  <section id="view-admin" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- Admin Header Actions -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">管理者ダッシュボード</h2>
+          <p class="text-xs text-slate-500">全ユーザーの履歴・アカウント閲覧・サイト停止管理</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-admin-refresh" type="button"
+          class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">
+          再読み込み
+        </button>
+        <button id="btn-admin-export" type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
+          全データ書き出し
+        </button>
+        <button id="btn-admin-logout" type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors">
+          ログアウト
+        </button>
+      </div>
+    </div>
+
+    <!-- Site Maintenance Toggle Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-bold text-slate-900">サイト公開状態</h3>
+          <span id="admin-maintenance-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">公開中</span>
+        </div>
+        <p id="admin-maintenance-desc" class="text-xs text-slate-500">
+          停止すると、管理者以外の全ユーザー画面に「更新中」のみが表示されます。
+        </p>
+      </div>
+      <button id="btn-admin-toggle-maintenance" type="button"
+        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition-colors shrink-0">
+        サイトを停止する（更新中を表示）
+      </button>
+    </div>
+
+    <!-- Status Banner -->
+    <div id="admin-status-banner" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border"></div>
+
+    <!-- Summary Stats -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-[11px] font-semibold text-slate-500">登録アカウント数</div>
+        <div id="admin-stat-accounts" class="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">0</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-[11px] font-semibold text-slate-500">総演習回数</div>
+        <div id="admin-stat-records" class="mt-1 text-2xl font-extrabold text-indigo-600 tabular-nums">0回</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-[11px] font-semibold text-slate-500">総演習時間</div>
+        <div id="admin-stat-time" class="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">0分</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-[11px] font-semibold text-slate-500">全体平均得点率</div>
+        <div id="admin-stat-rate" class="mt-1 text-2xl font-extrabold text-emerald-600 tabular-nums">--%</div>
+      </div>
+    </section>
+
+    <!-- Accounts List -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-slate-900">登録アカウント一覧（クリックで絞り込み）</h3>
+        <button id="admin-btn-clear-account" type="button" class="hidden text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+          すべてのアカウントを表示
+        </button>
+      </div>
+      <div id="admin-accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      <p id="admin-accounts-empty" class="hidden text-xs text-slate-400 py-4 text-center">まだアカウントがありません</p>
+    </section>
+
+    <!-- Selected Account Info Banner -->
+    <section id="admin-selected-account-banner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="space-y-0.5">
+        <div class="text-[11px] font-bold text-indigo-600">選択中のアカウント情報</div>
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="font-extrabold text-slate-900" id="admin-sel-acct-name">-</span>
+          <span class="text-xs text-slate-600">パスワード: <span id="admin-sel-acct-pin" class="font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded-md border border-indigo-200">-</span></span>
+          <span class="text-xs text-slate-500">登録日: <span id="admin-sel-acct-created">-</span></span>
+        </div>
+      </div>
+      <button id="admin-btn-selected-clear" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+        絞り込み解除
+      </button>
+    </section>
+
+    <!-- Filters -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input id="admin-filter-search" type="search" placeholder="アカウント名・大学名・過去問名・メモで検索..."
+          class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="admin-filter-account" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+          <option value="all">すべてのアカウント</option>
+        </select>
+        <select id="admin-filter-category" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+          <option value="all">すべての種類</option>
+          <option value="共通テスト">共通テスト</option>
+          <option value="私立二次">私立二次</option>
+          <option value="AI演習">AI演習</option>
+          <option value="カスタム">カスタム</option>
+        </select>
+        <select id="admin-filter-university" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+          <option value="all">すべての大学</option>
+        </select>
+        <select id="admin-filter-subject" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+          <option value="all">すべての科目</option>
+        </select>
+      </div>
+      <div class="flex items-center justify-between text-xs text-slate-500">
+        <span id="admin-filtered-count">0件表示</span>
+      </div>
+    </section>
+
+    <!-- Records List -->
+    <section id="admin-records-list" class="space-y-3"></section>
+    <div id="admin-records-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+      <p class="text-sm font-semibold text-slate-600">該当する演習履歴がありません</p>
+      <p class="text-xs text-slate-400">条件を変えるか、「再読み込み」を押してください</p>
+    </div>
+  </section>
 
   <!-- ==================== SELF-GRADING MODAL ==================== -->
   <div id="grading-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -912,6 +1075,78 @@
     </div>
   </div>
 
+  <!-- ==================== ADMIN RECORD EDIT MODAL ==================== -->
+  <div id="admin-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">管理者編集（クラウド直接更新）</h3>
+          <p id="admin-edit-account-label" class="text-xs text-slate-500">対象アカウント: -</p>
+        </div>
+        <button id="btn-close-admin-edit" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <form id="admin-edit-form" class="p-5 space-y-3 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">種類</label>
+            <select id="admin-edit-category" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+              <option value="共通テスト">共通テスト</option>
+              <option value="私立二次">私立二次</option>
+              <option value="AI演習">AI演習</option>
+              <option value="カスタム">カスタム</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">大学名</label>
+            <input id="admin-edit-university" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">科目</label>
+            <input id="admin-edit-subject" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">年度</label>
+            <input id="admin-edit-year" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">過去問名</label>
+            <input id="admin-edit-exam-name" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">番号</label>
+            <input id="admin-edit-exam-number" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">点数</label>
+            <input id="admin-edit-score" type="number" step="0.5" min="0" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">満点</label>
+            <input id="admin-edit-max-score" type="number" step="1" min="1" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">時間(分:秒)</label>
+            <input id="admin-edit-duration" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 tabular-nums" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">メモ</label>
+          <textarea id="admin-edit-memo" rows="2" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200"></textarea>
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button id="btn-cancel-admin-edit" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">キャンセル</button>
+          <button id="btn-submit-admin-edit" type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700">更新する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 
 
   <!-- Toast -->
@@ -925,6 +1160,7 @@
       const SOUND_STORAGE_KEY = 'kakomon_timer_sound_v1';
       const AUTH_SESSION_KEY = 'kakomon_timer_auth_v1';
       const RANKING_OPTIN_KEY = 'kakomon_timer_ranking_optin_v1';
+      const GROUP_OPTIN_KEY = 'kakomon_timer_group_optin_v1';
       const TODOS_STORAGE_KEY = 'kakomon_timer_todos_v1';
 
       const FIREBASE_CONFIG = {
@@ -962,7 +1198,7 @@
         { id: 'kyotsu_koukyou_seikei', name: '公共・政経', minutes: 60, defaultMax: 100 },
         { id: 'kyotsu_koukyou_rinri', name: '公共・倫理', minutes: 60, defaultMax: 100 },
         { id: 'kyotsu_rika_kiso', name: '理科基礎', minutes: 60, defaultMax: 100 },
-        { id: 'kyotsu_butsuri', name: '物理', minutes: 60, defaultMax: 100 },
+                { id: 'kyotsu_butsuri', name: '物理', minutes: 60, defaultMax: 100 },
         { id: 'kyotsu_kagaku', name: '化学', minutes: 60, defaultMax: 100 },
         { id: 'kyotsu_seibutsu', name: '生物', minutes: 60, defaultMax: 100 },
         { id: 'kyotsu_chigaku', name: '地学', minutes: 60, defaultMax: 100 },
@@ -1041,6 +1277,7 @@
         authMode: 'login', // 'login' | 'signup'
         currentUser: null, // { accountName, accountKey }
         rankingOptIn: true,
+        groupOptIn: true,
         rankingSubject: '国語',
         rankingRecords: [], // { accountKey, accountName, subjectName, score, maxScore, rate, elapsedSeconds, year, examName }
         rankingLoading: false,
@@ -1059,7 +1296,18 @@
         groupSearchQuery: '',
         expandedGroupRecordIds: new Set(),
         groupLoading: false,
+        isAdmin: false,
+        siteMaintenance: false,
+        adminAccounts: [],
+        adminAllRecords: [],
+        adminFilterAccount: 'all',
+        adminFilterCategory: 'all',
+        adminFilterUniversity: 'all',
+        adminFilterSubject: 'all',
+        adminSearchQuery: '',
+        adminExpandedIds: new Set(),
       };
+      let unsubscribeSiteStatus = null;
       let unsubscribeFirestore = null;
       let unsubscribeTodos = null;
       let unsubscribeGroups = null;
@@ -1073,6 +1321,9 @@
         mainNav: document.getElementById('main-nav'),
         mainContent: document.getElementById('main-content'),
         authGate: document.getElementById('auth-gate'),
+        maintenanceScreen: document.getElementById('maintenance-screen'),
+        maintenanceBox: document.getElementById('maintenance-box'),
+        viewAdmin: document.getElementById('view-admin'),
 
         tabTimer: document.getElementById('tab-timer'),
         tabHistory: document.getElementById('tab-history'),
@@ -1089,6 +1340,10 @@
         viewGroup: document.getElementById('view-group'),
 
         btnToggleGroupForm: document.getElementById('btn-toggle-group-form'),
+        btnGroupOptin: document.getElementById('btn-group-optin'),
+        groupOptinKnob: document.getElementById('group-optin-knob'),
+        groupOptinBadge: document.getElementById('group-optin-badge'),
+        groupOptinDesc: document.getElementById('group-optin-desc'),
         groupTabsList: document.getElementById('group-tabs-list'),
         groupAuthCard: document.getElementById('group-auth-card'),
         groupModeJoin: document.getElementById('group-mode-join'),
@@ -1288,7 +1543,7 @@
         let h = 2166136261;
         for (let i = 0; i < text.length; i++) {
           h ^= text.charCodeAt(i);
-                    h = Math.imul(h, 16777619);
+          h = Math.imul(h, 16777619);
         }
         return 'h_' + (h >>> 0).toString(16);
       }
@@ -1301,12 +1556,17 @@
       function updateAuthGate() {
         const loggedIn = Boolean(state.currentUser);
         el.authGate.classList.toggle('hidden', loggedIn);
-        el.mainContent.classList.toggle('hidden', !loggedIn);
-        el.mainNav.classList.toggle('hidden', !loggedIn);
+        el.mainContent.classList.toggle('hidden', !loggedIn || state.isAdmin);
+        el.mainNav.classList.toggle('hidden', !loggedIn || state.isAdmin);
+        if (el.viewAdmin) el.viewAdmin.classList.toggle('hidden', !state.isAdmin);
       }
 
       function renderAccountUI() {
-        if (state.currentUser) {
+        if (state.isAdmin) {
+          el.accountDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          el.accountLabel.textContent = '管理者';
+          el.btnAccount.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors flex items-center gap-1.5';
+        } else if (state.currentUser) {
           el.accountDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
           el.accountLabel.textContent = state.currentUser.accountName;
           el.btnAccount.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors flex items-center gap-1.5';
@@ -1519,6 +1779,17 @@
         el.authError.classList.add('hidden');
 
         try {
+          if (state.authMode === 'login' && accountName === '管理者' && pin === '2324') {
+            state.isAdmin = true;
+            state.currentUser = { accountName: '管理者', accountKey: '__admin__' };
+            try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ isAdmin: true, accountName: '管理者', accountKey: '__admin__' })); } catch (err) {}
+            renderAccountUI();
+            renderSiteMaintenanceUI();
+            fetchAdminData();
+            closeAuthModal();
+            showToast('管理者ページにログインしました');
+            return;
+          }
           const accountKey = await makeAccountKey(accountName);
           const pinHash = await hashText(`pin:${accountKey}:${pin}`);
           const docRef = db.collection('accounts').doc(accountKey);
@@ -1567,6 +1838,11 @@
               saveRankingOptInLocal();
               renderRankingOptInUI();
             }
+            if (typeof data.groupOptIn === 'boolean') {
+              state.groupOptIn = data.groupOptIn;
+              saveGroupOptInLocal();
+              renderGroupOptInUI();
+            }
             try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ accountName: state.currentUser.accountName, accountKey, pinHash })); } catch (err) {}
             renderAccountUI();
             startCloudSync(accountKey);
@@ -1595,11 +1871,13 @@
           state.isRunning = false;
           renderTimerControls();
         }
+        state.isAdmin = false;
         state.currentUser = null;
         state.history = [];
         state.todos = [];
         try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
         renderAccountUI();
+        renderSiteMaintenanceUI();
         renderHistory();
         renderTodos();
         openAuthModal();
@@ -1612,6 +1890,14 @@
           const raw = localStorage.getItem(AUTH_SESSION_KEY);
           if (!raw) return;
           const saved = JSON.parse(raw);
+          if (saved && saved.isAdmin) {
+            state.isAdmin = true;
+            state.currentUser = { accountName: '管理者', accountKey: '__admin__' };
+            renderAccountUI();
+            renderSiteMaintenanceUI();
+            fetchAdminData();
+            return;
+          }
           if (!saved || !saved.accountKey || !saved.pinHash) return;
           const snap = await db.collection('accounts').doc(saved.accountKey).get();
           if (snap.exists && snap.data().pinHash === saved.pinHash) {
@@ -1621,6 +1907,11 @@
               state.rankingOptIn = sData.rankingOptIn;
               saveRankingOptInLocal();
               renderRankingOptInUI();
+            }
+            if (typeof sData.groupOptIn === 'boolean') {
+              state.groupOptIn = sData.groupOptIn;
+              saveGroupOptInLocal();
+              renderGroupOptInUI();
             }
             renderAccountUI();
             startCloudSync(saved.accountKey);
@@ -1932,7 +2223,8 @@
           renderTimerDisplay();
         }, 200);
       }
-            function stopTimerInterval() {
+
+      function stopTimerInterval() {
         if (timerInterval) {
           clearInterval(timerInterval);
           timerInterval = null;
@@ -2106,7 +2398,7 @@
             <div class="flex items-center gap-4 text-right shrink-0 tabular-nums">
               <div>
                 <div class="text-[10px] text-slate-400">区間</div>
-                <div class="text-sm font-bold text-slate-900">${formatSeconds(lap.splitMs / 1000)}</div>
+                               <div class="text-sm font-bold text-slate-900">${formatSeconds(lap.splitMs / 1000)}</div>
               </div>
               <div>
                 <div class="text-[10px] text-slate-400">累計</div>
@@ -2577,7 +2869,7 @@
                               <span class="text-slate-600">区間 <strong class="text-slate-900">${formatSeconds(l.splitMs / 1000)}</strong></span>
                               <span class="text-slate-500">累計 ${formatSeconds(l.totalMs / 1000)}</span>
                             </div>
-                                                     </div>
+                          </div>
                         `).join('')}
                       </div>
                     ` : `<p class="text-xs text-slate-400">ラップ記録はありません</p>`}
@@ -3041,6 +3333,58 @@
       }
 
       // Study Group logic
+      function loadGroupOptInLocal() {
+        try {
+          const val = localStorage.getItem(GROUP_OPTIN_KEY);
+          if (val === '0') state.groupOptIn = false;
+          else if (val === '1') state.groupOptIn = true;
+        } catch (e) {}
+      }
+
+      function saveGroupOptInLocal() {
+        try {
+          localStorage.setItem(GROUP_OPTIN_KEY, state.groupOptIn ? '1' : '0');
+        } catch (e) {}
+      }
+
+      function renderGroupOptInUI() {
+        const on = state.groupOptIn;
+        el.btnGroupOptin.setAttribute('aria-checked', on ? 'true' : 'false');
+        el.btnGroupOptin.className = `relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${
+          on ? 'bg-indigo-600' : 'bg-slate-300'
+        }`;
+        el.groupOptinKnob.className = `pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ${
+          on ? 'translate-x-5' : 'translate-x-0'
+        }`;
+        el.groupOptinBadge.textContent = on ? 'ON' : 'OFF';
+        el.groupOptinBadge.className = on
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600';
+        el.groupOptinDesc.textContent = on
+          ? 'あなたの過去問成績が同じグループのメンバーに表示されます'
+          : '現在オフです（他のメンバーにあなたの成績は表示されません）';
+      }
+
+      async function toggleGroupOptIn() {
+        state.groupOptIn = !state.groupOptIn;
+        saveGroupOptInLocal();
+        renderGroupOptInUI();
+
+        if (state.currentUser && db) {
+          try {
+            await db.collection('accounts').doc(state.currentUser.accountKey).set(
+              { groupOptIn: state.groupOptIn },
+              { merge: true }
+            );
+          } catch (e) {
+            showToast('設定のクラウド保存に失敗しました');
+          }
+        }
+        showToast(state.groupOptIn ? 'グループでの成績表示を ON にしました' : 'グループでの成績表示を OFF にしました');
+        if (state.activeGroupKey) {
+          loadGroupData(state.activeGroupKey);
+        }
+      }
       async function makeGroupKey(name) {
         return await hashText('grp:' + name.trim().toLowerCase());
       }
@@ -3166,20 +3510,28 @@
           const records = [];
           const promises = [];
 
+          const selfKey = state.currentUser ? state.currentUser.accountKey : '';
           memSnap.forEach((mDoc) => {
             const m = mDoc.data() || {};
             const accountKey = m.accountKey || mDoc.id;
             const accountName = m.accountName || '(名前なし)';
-            members.push({ accountKey, accountName, joinedAt: m.joinedAt || '' });
+            const isSelf = accountKey === selfKey;
 
-            const p = db.collection('accounts').doc(accountKey).collection('records').get().then((recSnap) => {
-              recSnap.forEach((rDoc) => {
-                const r = rDoc.data() || {};
-                records.push({
-                  ...r,
-                  id: r.id || rDoc.id,
-                  accountKey,
-                  accountName,
+            const p = db.collection('accounts').doc(accountKey).get().then((acctDoc) => {
+              const acctData = acctDoc.exists ? (acctDoc.data() || {}) : {};
+              const shareRecords = isSelf ? state.groupOptIn : (acctData.groupOptIn !== false);
+              members.push({ accountKey, accountName, joinedAt: m.joinedAt || '', shareRecords });
+              if (!shareRecords) return null;
+
+              return db.collection('accounts').doc(accountKey).collection('records').get().then((recSnap) => {
+                recSnap.forEach((rDoc) => {
+                  const r = rDoc.data() || {};
+                  records.push({
+                    ...r,
+                    id: r.id || rDoc.id,
+                    accountKey,
+                    accountName,
+                  });
                 });
               });
             });
@@ -3221,7 +3573,8 @@
         const hasGroups = state.joinedGroups.length > 0;
         el.groupAuthCard.classList.toggle('hidden', hasGroups && !state.groupFormOpen);
         el.groupDashboard.classList.toggle('hidden', !hasGroups || !state.activeGroupKey);
-                if (!hasGroups) {
+
+        if (!hasGroups) {
           el.groupTabsList.innerHTML = '<span class="text-xs text-slate-400">まだグループに参加していません</span>';
           return;
         }
@@ -3245,8 +3598,7 @@
 
         el.groupActiveTitle.textContent = activeGrp.groupName;
         el.groupMemberCount.textContent = `${state.groupMembers.length}人`;
-
-        // Member filter chips
+                // Member filter chips
         const selfKey = state.currentUser ? state.currentUser.accountKey : '';
         el.groupMemberChips.innerHTML = [
           `<button type="button" data-group-member="all"
@@ -3265,7 +3617,7 @@
                     ? 'bg-indigo-600 text-white'
                     : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
                 }">
-                ${escapeHtml(m.accountName)}${isSelf ? ' (自分)' : ''}
+                ${escapeHtml(m.accountName)}${isSelf ? ' (自分)' : ''}${m.shareRecords === false ? ' [非公開]' : ''}
               </button>
             `;
           }),
@@ -3514,6 +3866,7 @@
       el.tabRanking.addEventListener('click', () => switchTab('ranking'));
       el.tabGroup.addEventListener('click', () => switchTab('group'));
 
+      el.btnGroupOptin.addEventListener('click', toggleGroupOptIn);
       el.btnToggleGroupForm.addEventListener('click', () => {
         state.groupFormOpen = !state.groupFormOpen;
         renderGroupSection();
@@ -3844,6 +4197,8 @@
       renderSoundButton();
       loadRankingOptInLocal();
       renderRankingOptInUI();
+      loadGroupOptInLocal();
+      renderGroupOptInUI();
       switchTimerMode('kyotsu');
       loadHistory();
       loadTodosLocal();
@@ -3851,23 +4206,547 @@
       renderAllTimer();
       renderHistory();
       renderTodos();
+      // ==================== ADMIN & SITE MAINTENANCE ====================
+      let maintenanceBypass = false;
+      let maintenanceTapCount = 0;
+      let maintenanceTapTimer = null;
+
+      function renderSiteMaintenanceUI() {
+        const showMaint = state.siteMaintenance && !state.isAdmin && !maintenanceBypass;
+        if (el.maintenanceScreen) {
+          el.maintenanceScreen.classList.toggle('hidden', !showMaint);
+        }
+        const badge = document.getElementById('admin-maintenance-badge');
+        const desc = document.getElementById('admin-maintenance-desc');
+        const btn = document.getElementById('btn-admin-toggle-maintenance');
+        if (badge && desc && btn) {
+          if (state.siteMaintenance) {
+            badge.textContent = '停止中（更新中表示）';
+            badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700';
+            desc.textContent = '現在、管理者以外の全ユーザー画面に「更新中」のみが表示されています。';
+            btn.textContent = 'サイトを再開する（通常表示に戻す）';
+            btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors shrink-0';
+          } else {
+            badge.textContent = '公開中';
+            badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+            desc.textContent = '停止すると、管理者以外の全ユーザー画面に「更新中」のみが表示されます。';
+            btn.textContent = 'サイトを停止する（更新中を表示）';
+            btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition-colors shrink-0';
+          }
+        }
+      }
+
+      function startSiteStatusSync() {
+        if (!db) return;
+        if (unsubscribeSiteStatus) {
+          unsubscribeSiteStatus();
+          unsubscribeSiteStatus = null;
+        }
+        unsubscribeSiteStatus = db.collection('config').doc('siteStatus').onSnapshot((doc) => {
+          const data = doc.exists ? doc.data() : {};
+          state.siteMaintenance = Boolean(data && data.maintenance);
+          if (!state.siteMaintenance) maintenanceBypass = false;
+          renderSiteMaintenanceUI();
+        }, () => {
+          // ignore snapshot error
+        });
+      }
+
+      if (el.maintenanceBox) {
+        el.maintenanceBox.addEventListener('click', () => {
+          maintenanceTapCount += 1;
+          clearTimeout(maintenanceTapTimer);
+          maintenanceTapTimer = setTimeout(() => { maintenanceTapCount = 0; }, 1500);
+          if (maintenanceTapCount >= 5) {
+            maintenanceTapCount = 0;
+            maintenanceBypass = true;
+            renderSiteMaintenanceUI();
+          }
+        });
+      }
+
+      async function toggleSiteMaintenance() {
+        if (!db || !state.isAdmin) return;
+        const nextVal = !state.siteMaintenance;
+        const btn = document.getElementById('btn-admin-toggle-maintenance');
+        if (btn) btn.disabled = true;
+        try {
+          await db.collection('config').doc('siteStatus').set({
+            maintenance: nextVal,
+            updatedAt: new Date().toISOString(),
+          }, { merge: true });
+          state.siteMaintenance = nextVal;
+          renderSiteMaintenanceUI();
+          showToast(nextVal ? 'サイトを停止しました（更新中表示）' : 'サイトを再開しました');
+        } catch (err) {
+          showToast('更新に失敗しました');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      function setAdminBanner(msg, type = 'info') {
+        const banner = document.getElementById('admin-status-banner');
+        if (!banner) return;
+        if (!msg) {
+          banner.classList.add('hidden');
+          return;
+        }
+        banner.textContent = msg;
+        banner.className = type === 'error'
+          ? 'rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border bg-rose-50 border-rose-200 text-rose-800'
+          : 'rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border bg-indigo-50 border-indigo-200 text-indigo-900';
+      }
+
+      function adminFormatDateJP(isoStr) {
+        if (!isoStr) return '--';
+        try {
+          const d = new Date(isoStr);
+          if (Number.isNaN(d.getTime())) return isoStr;
+          return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        } catch (e) {
+          return isoStr || '--';
+        }
+      }
+
+      function adminFormatPinDisplay(acct) {
+        if (acct.pin) return { text: acct.pin, recorded: true };
+        return { text: '暗号化済み（未記録）', recorded: false };
+      }
+
+      async function fetchAdminData() {
+        if (!db || !state.isAdmin) return;
+        const btnRefresh = document.getElementById('btn-admin-refresh');
+        if (btnRefresh) btnRefresh.disabled = true;
+        setAdminBanner('全アカウントのデータを読み込み中...', 'info');
+        try {
+          const acctSnap = await db.collection('accounts').get();
+          const accounts = [];
+          const allRecords = [];
+          const promises = [];
+          acctSnap.forEach((doc) => {
+            const data = doc.data() || {};
+            const acct = {
+              accountKey: doc.id,
+              accountName: data.accountName || '(名前なし)',
+              pin: data.pin || data.adminViewPin || '',
+              hasPinHash: Boolean(data.pinHash),
+              createdAt: data.createdAt || '',
+              records: [],
+            };
+            accounts.push(acct);
+            const p = doc.ref.collection('records').get().then((recSnap) => {
+              recSnap.forEach((rDoc) => {
+                const r = rDoc.data() || {};
+                const fullRec = {
+                  ...r,
+                  id: r.id || rDoc.id,
+                  accountKey: acct.accountKey,
+                  accountName: acct.accountName,
+                };
+                acct.records.push(fullRec);
+                allRecords.push(fullRec);
+              });
+              acct.records.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+            });
+            promises.push(p);
+          });
+          await Promise.all(promises);
+          allRecords.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+          accounts.sort((a, b) => b.records.length - a.records.length);
+          state.adminAccounts = accounts;
+          state.adminAllRecords = allRecords;
+          setAdminBanner('');
+          renderAdminAll();
+          showToast(`読み込み完了（${accounts.length}アカウント / ${allRecords.length}件）`);
+        } catch (err) {
+          setAdminBanner('データの読み込みに失敗しました。Firestoreのルールを確認してください。', 'error');
+        } finally {
+          if (btnRefresh) btnRefresh.disabled = false;
+        }
+      }
+
+      function renderAdminStats() {
+        document.getElementById('admin-stat-accounts').textContent = `${state.adminAccounts.length}`;
+        document.getElementById('admin-stat-records').textContent = `${state.adminAllRecords.length}回`;
+        const totalSec = state.adminAllRecords.reduce((sum, r) => sum + (r.elapsedSeconds || 0), 0);
+        const totalMins = Math.round(totalSec / 60);
+        document.getElementById('admin-stat-time').textContent = totalMins >= 60
+          ? `${Math.floor(totalMins / 60)}時間${totalMins % 60}分`
+          : `${totalMins}分`;
+        const validRates = state.adminAllRecords.filter((r) => r.maxScore > 0).map((r) => (r.score / r.maxScore) * 100);
+        const avgRate = validRates.length > 0 ? Math.round(validRates.reduce((a, b) => a + b, 0) / validRates.length) : null;
+        document.getElementById('admin-stat-rate').textContent = avgRate !== null ? `${avgRate}%` : '--%';
+      }
+
+      function renderAdminSelectedBanner() {
+        const banner = document.getElementById('admin-selected-account-banner');
+        if (state.adminFilterAccount === 'all') {
+          banner.classList.add('hidden');
+          return;
+        }
+        const acct = state.adminAccounts.find((a) => a.accountKey === state.adminFilterAccount);
+        if (!acct) {
+          banner.classList.add('hidden');
+          return;
+        }
+        const pinInfo = adminFormatPinDisplay(acct);
+        document.getElementById('admin-sel-acct-name').textContent = acct.accountName;
+        const pinEl = document.getElementById('admin-sel-acct-pin');
+        pinEl.textContent = pinInfo.text;
+        pinEl.className = pinInfo.recorded
+          ? 'font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded-md border border-indigo-200'
+          : 'text-xs font-semibold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200';
+        document.getElementById('admin-sel-acct-created').textContent = adminFormatDateJP(acct.createdAt);
+        banner.classList.remove('hidden');
+      }
+
+      function renderAdminAccounts() {
+        document.getElementById('admin-btn-clear-account').classList.toggle('hidden', state.adminFilterAccount === 'all');
+        const emptyEl = document.getElementById('admin-accounts-empty');
+        const gridEl = document.getElementById('admin-accounts-grid');
+        if (state.adminAccounts.length === 0) {
+          emptyEl.classList.remove('hidden');
+          gridEl.innerHTML = '';
+          renderAdminSelectedBanner();
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        gridEl.innerHTML = state.adminAccounts.map((acct) => {
+          const active = state.adminFilterAccount === acct.accountKey;
+          const count = acct.records.length;
+          const rates = acct.records.filter((r) => r.maxScore > 0).map((r) => (r.score / r.maxScore) * 100);
+          const avg = rates.length > 0 ? `${Math.round(rates.reduce((a, b) => a + b, 0) / rates.length)}%` : '--%';
+          const latest = acct.records[0] ? adminFormatDateJP(acct.records[0].createdAt) : '記録なし';
+          const created = adminFormatDateJP(acct.createdAt);
+          const pinInfo = adminFormatPinDisplay(acct);
+          return `
+            <button type="button" data-admin-select-account="${escapeHtml(acct.accountKey)}"
+              class="text-left p-3.5 rounded-xl border transition-all ${active ? 'bg-indigo-50 border-indigo-500 ring-2 ring-indigo-200' : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100/70'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(acct.accountName)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700 tabular-nums shrink-0">${count}件</span>
+              </div>
+              <div class="mt-2 flex items-center justify-between gap-2 text-[11px] bg-white rounded-lg border border-slate-200/80 px-2.5 py-1.5">
+                <span class="font-semibold text-slate-500 shrink-0">パスワード</span>
+                ${pinInfo.recorded
+                  ? `<span class="font-mono font-bold text-slate-900 tracking-wider">${escapeHtml(pinInfo.text)}</span>`
+                  : `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-semibold">${escapeHtml(pinInfo.text)}</span>`
+                }
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+                <span>平均得点率: <strong class="text-slate-700">${avg}</strong></span>
+                <span>最終: ${latest}</span>
+              </div>
+              <div class="mt-0.5 text-[10px] text-slate-400 tabular-nums">登録日: ${created}</div>
+            </button>
+          `;
+        }).join('');
+        renderAdminSelectedBanner();
+      }
+
+      function renderAdminFilterOptions() {
+        const fAcct = document.getElementById('admin-filter-account');
+        fAcct.innerHTML = [
+          '<option value="all">すべてのアカウント</option>',
+          ...state.adminAccounts.map((a) => `<option value="${escapeHtml(a.accountKey)}">${escapeHtml(a.accountName)} (${a.records.length})</option>`),
+        ].join('');
+        fAcct.value = state.adminFilterAccount;
+
+        const uniSet = new Set();
+        const subSet = new Set();
+        state.adminAllRecords.forEach((r) => {
+          if (r.university) uniSet.add(r.university);
+          if (r.subjectName) subSet.add(r.subjectName);
+        });
+        const fUni = document.getElementById('admin-filter-university');
+        fUni.innerHTML = ['<option value="all">すべての大学</option>', ...[...uniSet].map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`)].join('');
+        fUni.value = state.adminFilterUniversity;
+
+        const fSub = document.getElementById('admin-filter-subject');
+        fSub.innerHTML = ['<option value="all">すべての科目</option>', ...[...subSet].map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)].join('');
+        fSub.value = state.adminFilterSubject;
+      }
+
+      function renderAdminRecords() {
+        const q = state.adminSearchQuery.trim().toLowerCase();
+        const filtered = state.adminAllRecords.filter((r) => {
+          if (state.adminFilterAccount !== 'all' && r.accountKey !== state.adminFilterAccount) return false;
+          if (state.adminFilterCategory !== 'all') {
+            if (state.adminFilterCategory === '私立二次') {
+              if (r.timerCategory !== '私立二次' && r.timerCategory !== '私立') return false;
+            } else if ((r.timerCategory || '') !== state.adminFilterCategory) {
+              return false;
+            }
+          }
+          if (state.adminFilterUniversity !== 'all' && (r.university || '') !== state.adminFilterUniversity) return false;
+          if (state.adminFilterSubject !== 'all' && (r.subjectName || '') !== state.adminFilterSubject) return false;
+          if (q) {
+            const hay = `${r.accountName || ''} ${r.timerCategory || ''} ${r.university || ''} ${r.year || ''} ${r.examNumber || ''} ${r.examName || ''} ${r.subjectName || ''} ${r.memo || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('admin-filtered-count').textContent = `${filtered.length}件表示`;
+        const emptyEl = document.getElementById('admin-records-empty');
+        const listEl = document.getElementById('admin-records-list');
+        if (filtered.length === 0) {
+          emptyEl.classList.remove('hidden');
+          listEl.innerHTML = '';
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        listEl.innerHTML = filtered.map((r) => {
+          const uid = `${r.accountKey}__${r.id}`;
+          const expanded = state.adminExpandedIds.has(uid);
+          const rate = r.maxScore > 0 ? Math.round((r.score / r.maxScore) * 100) : 0;
+          const isOver = r.elapsedSeconds > r.targetSeconds;
+          const lapCount = Array.isArray(r.laps) ? r.laps.length : 0;
+          const catStyle = r.timerCategory === '共通テスト'
+            ? 'bg-sky-50 text-sky-700 border-sky-200'
+            : (r.timerCategory === '私立二次' || r.timerCategory === '私立')
+            ? 'bg-violet-50 text-violet-700 border-violet-200'
+            : r.timerCategory === 'AI演習'
+            ? 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200'
+            : 'bg-slate-100 text-slate-700 border-slate-200';
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="p-4 sm:p-5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="space-y-1.5 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-white">👤 ${escapeHtml(r.accountName)}</span>
+                      ${r.timerCategory ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${catStyle}">${escapeHtml(r.timerCategory)}</span>` : ''}
+                      ${r.university ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(r.university)}</span>` : ''}
+                      ${r.year ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(r.year)}年</span>` : ''}
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(r.subjectName)}</span>
+                      ${r.examNumber ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
+                      <span class="text-xs text-slate-400 tabular-nums ml-1">${adminFormatDateJP(r.createdAt)}</span>
+                    </div>
+                    <h4 class="text-base font-bold text-slate-900 break-words">${escapeHtml(r.examName)}</h4>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">
+                      ${r.score}<span class="text-xs sm:text-sm font-semibold text-slate-400"> / ${r.maxScore}点</span>
+                    </div>
+                    <div class="text-xs font-bold tabular-nums ${rate >= 80 ? 'text-emerald-600' : rate >= 60 ? 'text-indigo-600' : 'text-amber-600'}">得点率 ${rate}%</div>
+                  </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex flex-wrap items-center gap-3 tabular-nums">
+                    <span class="inline-flex items-center gap-1 font-semibold ${isOver ? 'text-rose-600' : 'text-slate-700'}">
+                      ⏱ 所要時間: ${formatSeconds(r.elapsedSeconds)}
+                      <span class="text-slate-400 font-normal">（設定 ${Math.round((r.targetSeconds || 0) / 60)}分）</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 font-medium text-slate-600">🏁 ラップ: ${lapCount}件</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-admin-toggle-detail="${escapeHtml(uid)}" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+                      ${expanded ? '詳細を閉じる ▲' : 'ラップ・詳細 ▼'}
+                    </button>
+                    <button type="button" data-admin-edit="${escapeHtml(uid)}" class="px-2.5 py-1 rounded-lg font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors">
+                      編集
+                    </button>
+                  </div>
+                </div>
+              </div>
+              ${expanded ? `
+                <div class="bg-slate-50 border-t border-slate-200 px-4 sm:px-5 py-3.5 space-y-3">
+                  <div>
+                    <div class="text-xs font-bold text-slate-700 mb-2">ラップタイム詳細</div>
+                    ${lapCount > 0 ? `
+                      <div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+                        ${r.laps.map((l) => `
+                          <div class="px-3 py-2 flex items-center justify-between text-xs tabular-nums">
+                            <span class="font-semibold text-slate-800">#${l.index} ${escapeHtml(l.label)}</span>
+                            <div class="flex gap-4">
+                              <span class="text-slate-600">区間 <strong class="text-slate-900">${formatSeconds(l.splitMs / 1000)}</strong></span>
+                              <span class="text-slate-500">累計 ${formatSeconds(l.totalMs / 1000)}</span>
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : `<p class="text-xs text-slate-400">ラップ記録はありません</p>`}
+                  </div>
+                  ${r.memo ? `
+                    <div>
+                      <div class="text-xs font-bold text-slate-700 mb-1">メモ・振り返り</div>
+                      <p class="text-xs text-slate-700 whitespace-pre-wrap bg-white rounded-xl border border-slate-200 p-3">${escapeHtml(r.memo)}</p>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderAdminAll() {
+        renderAdminStats();
+        renderAdminAccounts();
+        renderAdminFilterOptions();
+        renderAdminRecords();
+      }
+
+      function exportAdminAllJson() {
+        if (state.adminAccounts.length === 0) {
+          showToast('書き出すデータがありません');
+          return;
+        }
+        const blob = new Blob([JSON.stringify(state.adminAccounts, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kakomon_all_accounts_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('全アカウントのデータを書き出しました');
+      }
+
+      function clearAdminAccountFilter() {
+        state.adminFilterAccount = 'all';
+        renderAdminAccounts();
+        renderAdminFilterOptions();
+        renderAdminRecords();
+      }
+
+      let adminEditingUid = '';
+      function openAdminEditModal(uid) {
+        const rec = state.adminAllRecords.find((r) => `${r.accountKey}__${r.id}` === uid);
+        if (!rec) return;
+        adminEditingUid = uid;
+        document.getElementById('admin-edit-account-label').textContent = `アカウント: ${rec.accountName}`;
+        document.getElementById('admin-edit-category').value = rec.timerCategory === '私立' ? '私立二次' : (rec.timerCategory || '共通テスト');
+        document.getElementById('admin-edit-university').value = rec.university || '';
+        document.getElementById('admin-edit-subject').value = rec.subjectName || '';
+        document.getElementById('admin-edit-year').value = rec.year || '';
+        document.getElementById('admin-edit-exam-name').value = rec.examName || '';
+        document.getElementById('admin-edit-exam-number').value = rec.examNumber || '';
+        document.getElementById('admin-edit-score').value = rec.score ?? 0;
+        document.getElementById('admin-edit-max-score').value = rec.maxScore ?? 100;
+        document.getElementById('admin-edit-duration').value = formatSeconds(rec.elapsedSeconds || 0);
+        document.getElementById('admin-edit-memo').value = rec.memo || '';
+        document.getElementById('admin-edit-modal').classList.remove('hidden');
+      }
+
+      function closeAdminEditModal() {
+        adminEditingUid = '';
+        document.getElementById('admin-edit-modal').classList.add('hidden');
+      }
+
+      document.getElementById('btn-admin-refresh').addEventListener('click', fetchAdminData);
+      document.getElementById('btn-admin-export').addEventListener('click', exportAdminAllJson);
+      document.getElementById('btn-admin-logout').addEventListener('click', logoutAccount);
+      document.getElementById('btn-admin-toggle-maintenance').addEventListener('click', toggleSiteMaintenance);
+      document.getElementById('admin-btn-clear-account').addEventListener('click', clearAdminAccountFilter);
+      document.getElementById('admin-btn-selected-clear').addEventListener('click', clearAdminAccountFilter);
+
+      document.getElementById('admin-accounts-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-admin-select-account]');
+        if (!btn) return;
+        const key = btn.dataset.adminSelectAccount;
+        state.adminFilterAccount = state.adminFilterAccount === key ? 'all' : key;
+        renderAdminAccounts();
+        renderAdminFilterOptions();
+        renderAdminRecords();
+      });
+
+      document.getElementById('admin-filter-search').addEventListener('input', (e) => {
+        state.adminSearchQuery = e.target.value;
+        renderAdminRecords();
+      });
+      document.getElementById('admin-filter-account').addEventListener('change', (e) => {
+        state.adminFilterAccount = e.target.value;
+        renderAdminAccounts();
+        renderAdminRecords();
+      });
+      document.getElementById('admin-filter-category').addEventListener('change', (e) => {
+        state.adminFilterCategory = e.target.value;
+        renderAdminRecords();
+      });
+      document.getElementById('admin-filter-university').addEventListener('change', (e) => {
+        state.adminFilterUniversity = e.target.value;
+        renderAdminRecords();
+      });
+      document.getElementById('admin-filter-subject').addEventListener('change', (e) => {
+        state.adminFilterSubject = e.target.value;
+        renderAdminRecords();
+      });
+
+      document.getElementById('admin-records-list').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-admin-edit]');
+        if (editBtn) {
+          openAdminEditModal(editBtn.dataset.adminEdit);
+          return;
+        }
+        const btn = e.target.closest('[data-admin-toggle-detail]');
+        if (!btn) return;
+        const uid = btn.dataset.adminToggleDetail;
+        if (state.adminExpandedIds.has(uid)) state.adminExpandedIds.delete(uid);
+        else state.adminExpandedIds.add(uid);
+        renderAdminRecords();
+      });
+
+      document.getElementById('btn-close-admin-edit').addEventListener('click', closeAdminEditModal);
+      document.getElementById('btn-cancel-admin-edit').addEventListener('click', closeAdminEditModal);
+      document.getElementById('admin-edit-modal').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('admin-edit-modal')) closeAdminEditModal();
+      });
+
+      document.getElementById('admin-edit-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!adminEditingUid || !db) return;
+        const idx = state.adminAllRecords.findIndex((r) => `${r.accountKey}__${r.id}` === adminEditingUid);
+        if (idx === -1) return;
+        const rec = state.adminAllRecords[idx];
+        const durStr = document.getElementById('admin-edit-duration').value.trim();
+        let durSec = 0;
+        if (/^\d+$/.test(durStr)) durSec = parseInt(durStr, 10) * 60;
+        else if (durStr.includes(':')) {
+          const p = durStr.split(':');
+          durSec = Math.max(0, (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0));
+        }
+        const updated = {
+          ...rec,
+          timerCategory: document.getElementById('admin-edit-category').value,
+          university: document.getElementById('admin-edit-university').value.trim(),
+          subjectName: document.getElementById('admin-edit-subject').value.trim(),
+          subjectId: document.getElementById('admin-edit-subject').value.trim(),
+          year: document.getElementById('admin-edit-year').value.trim(),
+          examName: document.getElementById('admin-edit-exam-name').value.trim(),
+          examNumber: document.getElementById('admin-edit-exam-number').value.trim(),
+          score: parseFloat(document.getElementById('admin-edit-score').value) || 0,
+          maxScore: parseFloat(document.getElementById('admin-edit-max-score').value) || 100,
+          elapsedSeconds: durSec,
+          memo: document.getElementById('admin-edit-memo').value.trim(),
+        };
+        const { accountKey, accountName, ...firestorePayload } = updated;
+        const submitBtn = document.getElementById('btn-submit-admin-edit');
+        submitBtn.disabled = true;
+        try {
+          await db.collection('accounts').doc(rec.accountKey).collection('records').doc(rec.id).set(firestorePayload);
+          state.adminAllRecords[idx] = updated;
+          const acct = state.adminAccounts.find((a) => a.accountKey === rec.accountKey);
+          if (acct) {
+            const aIdx = acct.records.findIndex((r) => r.id === rec.id);
+            if (aIdx !== -1) acct.records[aIdx] = updated;
+          }
+          closeAdminEditModal();
+          renderAdminAll();
+          showToast('Firestoreの履歴を更新しました');
+        } catch (err) {
+          showToast('更新に失敗しました');
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      startSiteStatusSync();
       restoreSession();
     })();
   </script>
 </body>
 </html>
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-slate-800">グループに自分の成績を表示する</span>
-              <span id="group-optin-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">ON</span>
-            </div>
-            <p id="group-optin-desc" class="text-[11px] text-slate-500 mt-0.5">
-              あなたの過去問成績が同じグループのメンバーに表示されます
-            </p>
-          </div>
-          <button id="btn-group-optin" type="button" role="switch" aria-checked="true"
-            class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-indigo-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-            <span id="group-optin-knob" class="pointer-events-none inline-block h-6 w-6 transform translate-x-5 rounded-full bg-white shadow ring-0 transition duration-200"></span>
-          </button>
-        </div>
