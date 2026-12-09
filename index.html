@@ -48,35 +48,48 @@
         <h1 class="font-bold text-slate-900 text-sm sm:text-base truncate">過去問タイマー</h1>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
         <button id="btn-account" type="button"
-          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5">
-          <span id="account-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
-          <span id="account-label" class="max-w-[84px] truncate">ログイン</span>
+          class="px-2 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1">
+          <span id="account-dot" class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
+          <span id="account-label" class="max-w-[60px] sm:max-w-[96px] truncate">ログイン</span>
         </button>
 
         <nav id="main-nav" class="hidden flex items-center bg-slate-100 p-1 rounded-xl shrink-0" role="tablist">
           <button id="tab-timer" type="button" role="tab" aria-selected="true"
-            class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm shrink-0">
             タイマー
           </button>
           <button id="tab-history" type="button" role="tab" aria-selected="false"
-            class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1">
-            <span><span class="hidden sm:inline">すべて</span>履歴</span>
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1 shrink-0">
+            <span>履歴</span>
             <span id="history-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-bold tabular-nums">0</span>
           </button>
+          <button id="btn-nav-menu" type="button" aria-expanded="false" aria-haspopup="true"
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1 shrink-0">
+            <span>☰</span>
+            <span id="nav-menu-label">メニュー</span>
+          </button>
+        </nav>
+
+        <!-- Dropdown Menu (ToDo / 順位 / グループ) -->
+        <div id="nav-dropdown-menu" class="hidden absolute right-0 top-12 w-52 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 z-50 space-y-1">
           <button id="tab-todo" type="button" role="tab" aria-selected="false"
-            class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1">
-            <span>ToDo</span>
+            class="w-full px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors flex items-center justify-between">
+            <span class="flex items-center gap-2"><span>📝</span><span>勉強 ToDo</span></span>
             <span id="todo-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-bold tabular-nums">0</span>
           </button>
           <button id="tab-ranking" type="button" role="tab" aria-selected="false"
-            class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1">
+            class="w-full px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors flex items-center gap-2">
             <span>🏆</span>
-            <span class="hidden sm:inline">ランキング</span>
-            <span class="sm:hidden">順位</span>
+            <span>共通テスト順位</span>
           </button>
-        </nav>
+          <button id="tab-group" type="button" role="tab" aria-selected="false"
+            class="w-full px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors flex items-center gap-2">
+            <span>👥</span>
+            <span>勉強グループ</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -183,9 +196,33 @@
           <!-- Rendered by JS -->
         </div>
 
-        <!-- Panel 2: 私立 -->
-        <div id="panel-shiritsu" class="hidden grid grid-cols-3 sm:grid-cols-5 gap-2">
-          <!-- Rendered by JS -->
+        <!-- Panel 2: 私立二次 -->
+        <div id="panel-shiritsu" class="hidden space-y-3">
+          <div id="shiritsu-presets-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-600">自分でセット（5分刻み）</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-shiritsu-minus" type="button" aria-label="5分減らす"
+                class="px-2.5 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold text-xs flex items-center justify-center transition-all">
+                −5
+              </button>
+              <div class="relative flex items-center">
+                <input id="input-shiritsu-minutes" type="number" inputmode="numeric" min="5" max="300" step="5" value="75"
+                  class="w-20 h-9 pl-2.5 pr-7 text-center text-sm font-bold text-slate-900 rounded-xl border border-slate-200 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <span class="absolute right-2.5 text-xs font-semibold text-slate-400 pointer-events-none">分</span>
+              </div>
+              <button id="btn-shiritsu-plus" type="button" aria-label="5分増やす"
+                class="px-2.5 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold text-xs flex items-center justify-center transition-all">
+                ＋5
+              </button>
+              <button id="btn-shiritsu-set" type="button"
+                class="h-9 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold transition-all">
+                セット
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Panel 3: AI演習（5分単位） -->
@@ -510,10 +547,17 @@
               <label for="todo-input-subject" class="block text-[11px] font-bold text-slate-500 mb-1">科目・分類</label>
               <select id="todo-input-subject" class="w-full px-2.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <option value="国語">国語</option>
-                <option value="日本史">日本史</option>
                 <option value="英語R">英語R</option>
                 <option value="英語L">英語L</option>
                 <option value="英語">英語</option>
+                <option value="数学IA">数学IA</option>
+                <option value="数学IIBC">数学IIBC</option>
+                <option value="情報I">情報I</option>
+                <option value="日本史">日本史</option>
+                <option value="世界史">世界史</option>
+                <option value="地理">地理</option>
+                <option value="公共・公民">公共・公民</option>
+                <option value="理科">理科</option>
                 <option value="共通テスト">共通テスト</option>
                 <option value="私立二次">私立二次</option>
                 <option value="その他">その他</option>
@@ -580,7 +624,155 @@
         <!-- ToDo items rendered by JS -->
       </div>
     </section>
+
+    <!-- ==================== GROUP VIEW ==================== -->
+    <section id="view-group" class="hidden space-y-4">
+
+      <!-- Joined Groups Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">👥 勉強グループ</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">グループ内ではメンバー全員の過去問成績を共有・閲覧できます</p>
+          </div>
+          <button id="btn-toggle-group-form" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shrink-0">
+            ＋ グループに参加 / 作成
+          </button>
+        </div>
+
+        <div id="group-tabs-list" class="flex flex-wrap gap-1.5">
+       <!-- Joined group chips rendered by JS -->
+                  </div>
+      </div>
+
+      <!-- Join / Create Group Card -->
+      <div id="group-auth-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+          <button id="group-mode-join" type="button"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all">
+            グループに参加
+          </button>
+          <button id="group-mode-create" type="button"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+            新しいグループを作成
+          </button>
+        </div>
+
+        <form id="group-form" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="input-group-name" class="block text-xs font-bold text-slate-700 mb-1">グループ名</label>
+              <input id="input-group-name" type="text" required placeholder="例: 早慶志望チーム"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="input-group-pin" class="block text-xs font-bold text-slate-700 mb-1">パスワード（数字4桁）</label>
+              <input id="input-group-pin" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" required
+                placeholder="例: 1234"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 tracking-widest tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <p id="group-hint" class="text-[11px] text-slate-500">
+            参加したいグループ名と4桁のパスワードを入力してください。
+          </p>
+
+          <div id="group-error" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+          <button id="btn-group-submit" type="submit"
+            class="w-full py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors">
+            グループに参加する
+          </button>
+        </form>
+      </div>
+
+      <!-- Active Group Dashboard -->
+      <div id="group-dashboard" class="hidden space-y-4">
+
+        <!-- Group Header & Members -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 id="group-active-title" class="text-base font-extrabold text-slate-900">グループ名</h3>
+                <span id="group-member-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 tabular-nums">0人</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-refresh-group" type="button"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors flex items-center gap-1">
+                <span>↻</span>
+                <span>更新</span>
+              </button>
+              <button id="btn-leave-group" type="button"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors">
+                グループを抜ける
+              </button>
+            </div>
+          </div>
+
+          <div id="group-member-chips" class="flex flex-wrap gap-1.5">
+            <!-- Member filter chips rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Group Stats -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-500">メンバー</div>
+            <div id="group-stat-members" class="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">0人</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-500">グループ総回数</div>
+            <div id="group-stat-count" class="mt-1 text-xl sm:text-2xl font-extrabold text-indigo-600 tabular-nums">0回</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-500">平均得点率</div>
+            <div id="group-stat-rate" class="mt-1 text-xl sm:text-2xl font-extrabold text-emerald-600 tabular-nums">--%</div>
+          </div>
+        </div>
+
+        <!-- Group Records Filter -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+          <div class="relative">
+            <input id="group-filter-search" type="text" placeholder="メンバー名・大学名・科目・過去問名で検索"
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <select id="group-filter-category" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">すべての種類</option>
+              <option value="共通テスト">共通テスト</option>
+              <option value="私立二次">私立二次</option>
+              <option value="AI演習">AI演習</option>
+              <option value="カスタム">カスタム</option>
+            </select>
+            <select id="group-filter-subject" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">すべての科目</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Group Records List -->
+        <div id="group-records-empty" class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2 shadow-sm">
+          <div class="text-3xl">📚</div>
+          <h3 class="text-sm font-bold text-slate-800">まだ成績記録がありません</h3>
+          <p class="text-xs text-slate-500 max-w-sm mx-auto">
+            グループ内のメンバーが過去問の記録を保存すると、ここに全員の成績が表示されます。
+          </p>
+        </div>
+
+        <div id="group-records-list" class="space-y-3">
+          <!-- Group member records rendered by JS -->
+        </div>
+      </div>
+    </section>
   </main>
+
   <!-- ==================== SELF-GRADING MODAL ==================== -->
   <div id="grading-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden">
@@ -730,6 +922,7 @@
   <script>
     (() => {
       const STORAGE_KEY = 'kakomon_timer_history_v1';
+      const SOUND_STORAGE_KEY = 'kakomon_timer_sound_v1';
       const AUTH_SESSION_KEY = 'kakomon_timer_auth_v1';
       const RANKING_OPTIN_KEY = 'kakomon_timer_ranking_optin_v1';
       const TODOS_STORAGE_KEY = 'kakomon_timer_todos_v1';
@@ -758,9 +951,21 @@
 
       const KYOTSU_PRESETS = [
         { id: 'kyotsu_kokugo', name: '国語', minutes: 90, defaultMax: 200 },
-        { id: 'kyotsu_nihonshi', name: '日本史', minutes: 60, defaultMax: 100 },
         { id: 'kyotsu_eng_r', name: '英語R', minutes: 80, defaultMax: 100 },
         { id: 'kyotsu_eng_l', name: '英語L', minutes: 30, defaultMax: 100 },
+        { id: 'kyotsu_math_1a', name: '数学IA', minutes: 70, defaultMax: 100 },
+        { id: 'kyotsu_math_2bc', name: '数学IIBC', minutes: 70, defaultMax: 100 },
+        { id: 'kyotsu_info_1', name: '情報I', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_nihonshi', name: '日本史', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_sekaishi', name: '世界史', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_chiri', name: '地理', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_koukyou_seikei', name: '公共・政経', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_koukyou_rinri', name: '公共・倫理', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_rika_kiso', name: '理科基礎', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_butsuri', name: '物理', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_kagaku', name: '化学', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_seibutsu', name: '生物', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_chigaku', name: '地学', minutes: 60, defaultMax: 100 },
       ];
 
       const SHIRITSU_PRESETS = [
@@ -791,14 +996,19 @@
         'その他(入力)',
       ];
 
-      const KYOTSU_SUBJECTS = ['国語', '日本史', '英語R', '英語L', 'その他(入力)'];
-      const SHIRITSU_SUBJECTS = ['国語', '英語', '日本史', 'その他(入力)'];
+      const KYOTSU_SUBJECTS = [
+        '国語', '英語R', '英語L',
+        '数学IA', '数学IIBC', '情報I',
+        '日本史', '世界史', '地理', '公共・政経', '公共・倫理',
+        '理科基礎', '物理', '化学', '生物', '地学',
+        'その他(入力)',
+      ];
+      const SHIRITSU_SUBJECTS = ['国語', '英語', '日本史', '世界史', '数学', '物理', '化学', '生物', 'その他(入力)'];
       const GRADING_SUBJECTS = [
-        '国語',
-        '日本史',
-        '英語R',
-        '英語L',
-        '英語',
+        '国語', '英語R', '英語L', '英語',
+        '数学IA', '数学IIBC', '数学', '情報I',
+        '日本史', '世界史', '地理', '公共・政経', '公共・倫理',
+        '理科基礎', '物理', '化学', '生物', '地学',
         'その他(入力)',
       ];
 
@@ -812,6 +1022,7 @@
         activeTab: 'timer',
         timerMode: 'kyotsu', // 'kyotsu' | 'shiritsu' | 'custom'
         selectedPresetId: 'kyotsu_kokugo',
+        shiritsuCustomMinutes: 75,
         aiMinutes: 30,
         customMinutes: 60,
         targetSeconds: 90 * 60,
@@ -836,9 +1047,22 @@
         todos: [], // { id, title, subject, priority, dueDate, done, createdAt }
         todoFilter: 'active', // 'active' | 'all' | 'done'
         editingTodoId: '',
+        joinedGroups: [], // { groupKey, groupName, joinedAt }
+        activeGroupKey: '',
+        groupMode: 'join', // 'join' | 'create'
+        groupFormOpen: false,
+        groupMembers: [], // { accountKey, accountName, joinedAt }
+        groupRecords: [], // { ...record, accountKey, accountName }
+        groupFilterMember: 'all',
+        groupFilterCategory: 'all',
+        groupFilterSubject: 'all',
+        groupSearchQuery: '',
+        expandedGroupRecordIds: new Set(),
+        groupLoading: false,
       };
       let unsubscribeFirestore = null;
       let unsubscribeTodos = null;
+      let unsubscribeGroups = null;
 
       let timerInterval = null;
       let confirmCallback = null;
@@ -852,12 +1076,43 @@
 
         tabTimer: document.getElementById('tab-timer'),
         tabHistory: document.getElementById('tab-history'),
+        btnNavMenu: document.getElementById('btn-nav-menu'),
+        navMenuLabel: document.getElementById('nav-menu-label'),
+        navDropdownMenu: document.getElementById('nav-dropdown-menu'),
         tabTodo: document.getElementById('tab-todo'),
         tabRanking: document.getElementById('tab-ranking'),
+        tabGroup: document.getElementById('tab-group'),
         viewTimer: document.getElementById('view-timer'),
         viewHistory: document.getElementById('view-history'),
         viewTodo: document.getElementById('view-todo'),
         viewRanking: document.getElementById('view-ranking'),
+        viewGroup: document.getElementById('view-group'),
+
+        btnToggleGroupForm: document.getElementById('btn-toggle-group-form'),
+        groupTabsList: document.getElementById('group-tabs-list'),
+        groupAuthCard: document.getElementById('group-auth-card'),
+        groupModeJoin: document.getElementById('group-mode-join'),
+        groupModeCreate: document.getElementById('group-mode-create'),
+        groupForm: document.getElementById('group-form'),
+        inputGroupName: document.getElementById('input-group-name'),
+        inputGroupPin: document.getElementById('input-group-pin'),
+        groupHint: document.getElementById('group-hint'),
+        groupError: document.getElementById('group-error'),
+        btnGroupSubmit: document.getElementById('btn-group-submit'),
+        groupDashboard: document.getElementById('group-dashboard'),
+        groupActiveTitle: document.getElementById('group-active-title'),
+        groupMemberCount: document.getElementById('group-member-count'),
+        btnRefreshGroup: document.getElementById('btn-refresh-group'),
+        btnLeaveGroup: document.getElementById('btn-leave-group'),
+        groupMemberChips: document.getElementById('group-member-chips'),
+        groupStatMembers: document.getElementById('group-stat-members'),
+        groupStatCount: document.getElementById('group-stat-count'),
+        groupStatRate: document.getElementById('group-stat-rate'),
+        groupFilterSearch: document.getElementById('group-filter-search'),
+        groupFilterCategory: document.getElementById('group-filter-category'),
+        groupFilterSubject: document.getElementById('group-filter-subject'),
+        groupRecordsEmpty: document.getElementById('group-records-empty'),
+        groupRecordsList: document.getElementById('group-records-list'),
         historyBadge: document.getElementById('history-badge'),
         todoBadge: document.getElementById('todo-badge'),
 
@@ -899,6 +1154,11 @@
         modeCustom: document.getElementById('mode-custom'),
         panelKyotsu: document.getElementById('panel-kyotsu'),
         panelShiritsu: document.getElementById('panel-shiritsu'),
+        shiritsuPresetsGrid: document.getElementById('shiritsu-presets-grid'),
+        btnShiritsuMinus: document.getElementById('btn-shiritsu-minus'),
+        btnShiritsuPlus: document.getElementById('btn-shiritsu-plus'),
+        inputShiritsuMinutes: document.getElementById('input-shiritsu-minutes'),
+        btnShiritsuSet: document.getElementById('btn-shiritsu-set'),
         panelAi: document.getElementById('panel-ai'),
         panelCustom: document.getElementById('panel-custom'),
         btnAiMinus: document.getElementById('btn-ai-minus'),
@@ -1028,7 +1288,7 @@
         let h = 2166136261;
         for (let i = 0; i < text.length; i++) {
           h ^= text.charCodeAt(i);
-          h = Math.imul(h, 16777619);
+                    h = Math.imul(h, 16777619);
         }
         return 'h_' + (h >>> 0).toString(16);
       }
@@ -1084,6 +1344,14 @@
           unsubscribeTodos();
           unsubscribeTodos = null;
         }
+        if (unsubscribeGroups) {
+          unsubscribeGroups();
+          unsubscribeGroups = null;
+        }
+        state.joinedGroups = [];
+        state.activeGroupKey = '';
+        state.groupMembers = [];
+        state.groupRecords = [];
         unsubscribeTodos = db
           .collection('accounts')
           .doc(accountKey)
@@ -1098,6 +1366,36 @@
             renderTodos();
           }, () => {
             showToast('ToDoの同期に失敗しました');
+          });
+
+        if (unsubscribeGroups) {
+          unsubscribeGroups();
+          unsubscribeGroups = null;
+        }
+        unsubscribeGroups = db
+          .collection('accounts')
+          .doc(accountKey)
+          .collection('joinedGroups')
+          .orderBy('joinedAt', 'desc')
+          .onSnapshot((snapshot) => {
+            const groups = [];
+            snapshot.forEach((doc) => {
+              groups.push(doc.data());
+            });
+            state.joinedGroups = groups;
+            if (groups.length > 0 && !groups.some((g) => g.groupKey === state.activeGroupKey)) {
+              state.activeGroupKey = groups[0].groupKey;
+            } else if (groups.length === 0) {
+              state.activeGroupKey = '';
+              state.groupMembers = [];
+              state.groupRecords = [];
+            }
+            renderGroupSection();
+            if (state.activeTab === 'group' && state.activeGroupKey) {
+              loadGroupData(state.activeGroupKey);
+            }
+          }, () => {
+            showToast('グループ情報の同期に失敗しました');
           });
       }
 
@@ -1198,7 +1496,8 @@
       function clearAuthPinHighlight() {
         el.inputAuthPin.classList.remove('border-rose-400', 'ring-2', 'ring-rose-200');
       }
-            async function handleAuthSubmit(e) {
+
+      async function handleAuthSubmit(e) {
         e.preventDefault();
         if (!db) {
           showAuthError('クラウド接続の準備ができていません。ネットワークを確認してください。');
@@ -1331,25 +1630,76 @@
         }
       }
 
-      // Audio beep (Web Audio API)
-      function playAlarmBeep() {
+      // Audio beep (Web Audio API - iOS Safari unlock + strict ON/OFF)
+      let sharedAudioCtx = null;
+      let activeOscillators = [];
+
+      function getOrCreateAudioCtx() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+          sharedAudioCtx = new AudioCtx();
+        }
+        return sharedAudioCtx;
+      }
+
+      function unlockAudioContext() {
         if (!state.soundEnabled) return;
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
+          const ctx = getOrCreateAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          const buffer = ctx.createBuffer(1, 1, 22050);
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(ctx.destination);
+          source.start(0);
+        } catch (e) {}
+      }
+
+      function stopAllAlarmSounds() {
+        activeOscillators.forEach((osc) => {
+          try { osc.stop(); } catch (e) {}
+        });
+        activeOscillators = [];
+      }
+
+      function renderSoundButton() {
+        el.soundIcon.textContent = state.soundEnabled ? '🔔' : '🔕';
+        el.soundLabel.textContent = state.soundEnabled ? '終了音 ON' : '終了音 OFF';
+        el.btnSoundToggle.className = state.soundEnabled
+          ? 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors'
+          : 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 transition-colors';
+      }
+
+      async function playAlarmBeep() {
+        if (!state.soundEnabled) return;
+        try {
+          const ctx = getOrCreateAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            await ctx.resume();
+          }
+          if (!state.soundEnabled) return;
           const now = ctx.currentTime;
-          [0, 0.25, 0.5].forEach((offset) => {
+          [0, 0.28, 0.56, 0.84].forEach((offset, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, now + offset);
-            gain.gain.setValueAtTime(0.15, now + offset);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+            osc.frequency.setValueAtTime(idx % 2 === 0 ? 880 : 1046.5, now + offset);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.linearRampToValueAtTime(0.28, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.22);
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(now + offset);
-            osc.stop(now + offset + 0.2);
+            osc.stop(now + offset + 0.24);
+            activeOscillators.push(osc);
+            osc.onended = () => {
+              activeOscillators = activeOscillators.filter((o) => o !== osc);
+            };
           });
         } catch (e) {
           // ignore audio block
@@ -1414,6 +1764,16 @@
       }
 
       function getCurrentPreset() {
+        if (state.selectedPresetId === 'shiritsu_custom') {
+          return {
+            id: 'shiritsu_custom',
+            name: `私立二次 ${state.shiritsuCustomMinutes}分`,
+            category: '私立二次',
+            displayLabel: `私立二次 ${state.shiritsuCustomMinutes}分`,
+            minutes: state.shiritsuCustomMinutes,
+            defaultMax: 100,
+          };
+        }
         if (state.selectedPresetId === 'ai') {
           return { id: 'ai', name: 'AI演習', category: 'AI演習', minutes: state.aiMinutes, defaultMax: 100 };
         }
@@ -1444,6 +1804,33 @@
         el.panelShiritsu.classList.toggle('hidden', mode !== 'shiritsu');
         el.panelAi.classList.toggle('hidden', mode !== 'ai');
         el.panelCustom.classList.toggle('hidden', mode !== 'custom');
+      }
+
+      function applyShiritsuCustomMinutes(mins, silent = false) {
+        const rounded = Math.round((Number(mins) || 5) / 5) * 5;
+        const clamped = Math.min(300, Math.max(5, rounded));
+        el.inputShiritsuMinutes.value = clamped;
+        const doApply = () => {
+          stopTimerInterval();
+          state.isRunning = false;
+          state.selectedPresetId = 'shiritsu_custom';
+          state.shiritsuCustomMinutes = clamped;
+          state.targetSeconds = clamped * 60;
+          state.elapsedMs = 0;
+          state.overtimeAlerted = false;
+          state.laps = [];
+          renderAllTimer();
+          if (!silent) showToast(`私立二次（${clamped}分）をセットしました`);
+        };
+        if (state.elapsedMs > 0 || state.laps.length > 0) {
+          openConfirm(
+            '私立二次の時間をセットしますか？',
+            '現在の計測時間とラップ記録はリセットされます。',
+            doApply
+          );
+        } else {
+          doApply();
+        }
       }
 
       function applyAiMinutes(mins, silent = false) {
@@ -1545,8 +1932,7 @@
           renderTimerDisplay();
         }, 200);
       }
-
-      function stopTimerInterval() {
+            function stopTimerInterval() {
         if (timerInterval) {
           clearInterval(timerInterval);
           timerInterval = null;
@@ -1564,6 +1950,7 @@
           stopTimerInterval();
         } else {
           // Start / Resume
+          unlockAudioContext();
           state.isRunning = true;
           startTimerInterval();
         }
@@ -1623,7 +2010,7 @@
           `;
         }).join('');
 
-        el.panelShiritsu.innerHTML = SHIRITSU_PRESETS.map((p) => {
+        el.shiritsuPresetsGrid.innerHTML = SHIRITSU_PRESETS.map((p) => {
           const active = p.id === state.selectedPresetId;
           return `
             <button type="button" data-preset-id="${p.id}"
@@ -1787,13 +2174,8 @@
         // Smart defaults from active preset
         if (preset.id.startsWith('kyotsu_')) {
           el.inputUniversity.value = '共通テスト';
-          const subMap = {
-            kyotsu_kokugo: '国語',
-            kyotsu_eng_r: '英語R',
-            kyotsu_eng_l: '英語L',
-            kyotsu_nihonshi: '日本史',
-          };
-          el.inputSubject.value = subMap[preset.id] || '国語';
+          const foundKyotsu = KYOTSU_PRESETS.find((p) => p.id === preset.id);
+          el.inputSubject.value = foundKyotsu ? foundKyotsu.name : '国語';
         } else if (preset.id.startsWith('shiritsu_')) {
           el.inputUniversity.value = '明治大学';
           el.inputSubject.value = '英語';
@@ -1838,7 +2220,8 @@
         el.gradingModal.classList.remove('hidden');
         setTimeout(() => el.inputExamName.focus(), 50);
       }
-            function openEditModal(recordId) {
+
+      function openEditModal(recordId) {
         const rec = state.history.find((r) => r.id === recordId);
         if (!rec) return;
 
@@ -2131,11 +2514,11 @@
                         return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${catStyle}">${escapeHtml(r.timerCategory)}</span>`;
                       })() : ''}
                       ${r.university ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(r.university)}</span>` : ''}
-                      ${r.year ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(r.year)}年</span>` : ''}
+                      ${r.year ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(r.year)}年</span>` : ''}
                       <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                         ${escapeHtml(r.subjectName)}
                       </span>
-                      ${r.examNumber ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
+                      ${r.examNumber ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
                       <span class="text-xs text-slate-400 tabular-nums ml-1">${formatDateJP(r.createdAt)}</span>
                     </div>
                     <h3 class="text-base font-bold text-slate-900 break-words">${escapeHtml(r.examName)}</h3>
@@ -2194,7 +2577,7 @@
                               <span class="text-slate-600">区間 <strong class="text-slate-900">${formatSeconds(l.splitMs / 1000)}</strong></span>
                               <span class="text-slate-500">累計 ${formatSeconds(l.totalMs / 1000)}</span>
                             </div>
-                          </div>
+                                                     </div>
                         `).join('')}
                       </div>
                     ` : `<p class="text-xs text-slate-400">ラップ記録はありません</p>`}
@@ -2354,8 +2737,8 @@
       }
 
       function renderRanking() {
-        // Build subject list (default 4 Kyotsu subjects + any others found)
-        const subjectSet = new Set(['国語', '日本史', '英語R', '英語L']);
+        // Build subject list (all Kyotsu subjects + any others found)
+        const subjectSet = new Set(KYOTSU_PRESETS.map((p) => p.name));
         state.rankingRecords.forEach((r) => {
           if (r.subjectName) subjectSet.add(r.subjectName);
         });
@@ -2471,7 +2854,8 @@
           `;
         }).join('');
       }
-            // ToDo helpers
+
+      // ToDo helpers
       function loadTodosLocal() {
         try {
           const raw = localStorage.getItem(TODOS_STORAGE_KEY);
@@ -2656,29 +3040,422 @@
         }).join('');
       }
 
+      // Study Group logic
+      async function makeGroupKey(name) {
+        return await hashText('grp:' + name.trim().toLowerCase());
+      }
+
+      function setGroupMode(mode) {
+        state.groupMode = mode;
+        el.groupError.classList.add('hidden');
+        clearGroupPinHighlight();
+        if (mode === 'join') {
+          el.groupModeJoin.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all';
+          el.groupModeCreate.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+          el.groupHint.textContent = '参加したいグループ名と4桁のパスワードを入力してください。';
+          el.btnGroupSubmit.textContent = 'グループに参加する';
+        } else {
+          el.groupModeCreate.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all';
+          el.groupModeJoin.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+          el.groupHint.textContent = '新しいグループ名と4桁のパスワードを決めて作成します（友だちに教えると参加できます）。';
+          el.btnGroupSubmit.textContent = 'グループを作成して参加';
+        }
+      }
+
+      function showGroupError(msg, focusPin = false) {
+        el.groupError.textContent = msg;
+        el.groupError.classList.remove('hidden');
+        if (focusPin) {
+          el.inputGroupPin.classList.add('border-rose-400', 'ring-2', 'ring-rose-200');
+          el.inputGroupPin.focus();
+          el.inputGroupPin.select();
+        }
+      }
+
+      function clearGroupPinHighlight() {
+        el.inputGroupPin.classList.remove('border-rose-400', 'ring-2', 'ring-rose-200');
+      }
+
+      async function handleGroupSubmit(e) {
+        e.preventDefault();
+        if (!db || !state.currentUser) {
+          showGroupError('クラウド接続の準備ができていません。');
+          return;
+        }
+        const groupName = el.inputGroupName.value.trim();
+        const pin = el.inputGroupPin.value.trim();
+        if (!groupName) {
+          showGroupError('グループ名を入力してください');
+          return;
+        }
+        if (!/^\d{4}$/.test(pin)) {
+          showGroupError('パスワードは4桁の数字で入力してください', true);
+          return;
+        }
+
+        el.btnGroupSubmit.disabled = true;
+        el.btnGroupSubmit.textContent = '処理中...';
+        el.groupError.classList.add('hidden');
+
+        try {
+          const groupKey = await makeGroupKey(groupName);
+          const pinHash = await hashText(`gpin:${groupKey}:${pin}`);
+          const groupRef = db.collection('groups').doc(groupKey);
+          const snap = await groupRef.get();
+          const nowIso = new Date().toISOString();
+
+          if (state.groupMode === 'create') {
+            if (snap.exists) {
+              showGroupError('このグループ名はすでに使われています。「グループに参加」からお入りください。');
+              return;
+            }
+            await groupRef.set({
+              groupName,
+              pinHash,
+              createdByKey: state.currentUser.accountKey,
+              createdByName: state.currentUser.accountName,
+              createdAt: nowIso,
+            });
+          } else {
+            if (!snap.exists) {
+              showGroupError('グループが見つかりません。「新しいグループを作成」から作れます。');
+              return;
+            }
+            const gData = snap.data() || {};
+            if (gData.pinHash !== pinHash) {
+              showGroupError('パスワードが違います', true);
+              showToast('パスワードが違います');
+              return;
+            }
+          }
+
+          const finalGroupName = (snap.exists && snap.data().groupName) ? snap.data().groupName : groupName;
+          await groupRef.collection('members').doc(state.currentUser.accountKey).set({
+            accountKey: state.currentUser.accountKey,
+            accountName: state.currentUser.accountName,
+            joinedAt: nowIso,
+          });
+          await db.collection('accounts').doc(state.currentUser.accountKey).collection('joinedGroups').doc(groupKey).set({
+            groupKey,
+            groupName: finalGroupName,
+            joinedAt: nowIso,
+          });
+
+          state.activeGroupKey = groupKey;
+          state.groupFormOpen = false;
+          el.inputGroupName.value = '';
+          el.inputGroupPin.value = '';
+          showToast(`「${finalGroupName}」に参加しました！`);
+          loadGroupData(groupKey);
+        } catch (err) {
+          showGroupError('通信エラーが発生しました。ネットワークを確認してください。');
+        } finally {
+          el.btnGroupSubmit.disabled = false;
+          el.btnGroupSubmit.textContent = state.groupMode === 'join' ? 'グループに参加する' : 'グループを作成して参加';
+        }
+      }
+
+      async function loadGroupData(groupKey) {
+        if (!db || !groupKey || state.groupLoading) return;
+        state.groupLoading = true;
+        el.btnRefreshGroup.disabled = true;
+
+        try {
+          const memSnap = await db.collection('groups').doc(groupKey).collection('members').get();
+          const members = [];
+          const records = [];
+          const promises = [];
+
+          memSnap.forEach((mDoc) => {
+            const m = mDoc.data() || {};
+            const accountKey = m.accountKey || mDoc.id;
+            const accountName = m.accountName || '(名前なし)';
+            members.push({ accountKey, accountName, joinedAt: m.joinedAt || '' });
+
+            const p = db.collection('accounts').doc(accountKey).collection('records').get().then((recSnap) => {
+              recSnap.forEach((rDoc) => {
+                const r = rDoc.data() || {};
+                records.push({
+                  ...r,
+                  id: r.id || rDoc.id,
+                  accountKey,
+                  accountName,
+                });
+              });
+            });
+            promises.push(p);
+          });
+
+          await Promise.all(promises);
+          records.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+          state.groupMembers = members;
+          state.groupRecords = records;
+          renderGroupSection();
+        } catch (err) {
+          showToast('グループ成績の読み込みに失敗しました');
+        } finally {
+          state.groupLoading = false;
+          el.btnRefreshGroup.disabled = false;
+        }
+      }
+
+      function leaveCurrentGroup() {
+        const grp = state.joinedGroups.find((g) => g.groupKey === state.activeGroupKey);
+        if (!grp || !db || !state.currentUser) return;
+        openConfirm(
+          `「${grp.groupName}」から抜けますか？`,
+          '自分の成績履歴自体は消えません。再度パスワードを入力すれば戻れます。',
+          async () => {
+            try {
+              await db.collection('groups').doc(grp.groupKey).collection('members').doc(state.currentUser.accountKey).delete();
+              await db.collection('accounts').doc(state.currentUser.accountKey).collection('joinedGroups').doc(grp.groupKey).delete();
+              showToast(`「${grp.groupName}」から抜けました`);
+            } catch (e) {
+              showToast('グループの退出に失敗しました');
+            }
+          }
+        );
+      }
+
+      function renderGroupSection() {
+        const hasGroups = state.joinedGroups.length > 0;
+        el.groupAuthCard.classList.toggle('hidden', hasGroups && !state.groupFormOpen);
+        el.groupDashboard.classList.toggle('hidden', !hasGroups || !state.activeGroupKey);
+                if (!hasGroups) {
+          el.groupTabsList.innerHTML = '<span class="text-xs text-slate-400">まだグループに参加していません</span>';
+          return;
+        }
+
+        el.groupTabsList.innerHTML = state.joinedGroups.map((g) => {
+          const active = g.groupKey === state.activeGroupKey;
+          return `
+            <button type="button" data-select-group="${escapeHtml(g.groupKey)}"
+              class="px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                active
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }">
+              👥 ${escapeHtml(g.groupName)}
+            </button>
+          `;
+        }).join('');
+
+        const activeGrp = state.joinedGroups.find((g) => g.groupKey === state.activeGroupKey);
+        if (!activeGrp) return;
+
+        el.groupActiveTitle.textContent = activeGrp.groupName;
+        el.groupMemberCount.textContent = `${state.groupMembers.length}人`;
+
+        // Member filter chips
+        const selfKey = state.currentUser ? state.currentUser.accountKey : '';
+        el.groupMemberChips.innerHTML = [
+          `<button type="button" data-group-member="all"
+            class="px-2.5 py-1 rounded-full text-xs font-bold transition-colors ${
+              state.groupFilterMember === 'all'
+                ? 'bg-slate-900 text-white'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">全員 (${state.groupMembers.length})</button>`,
+          ...state.groupMembers.map((m) => {
+            const active = state.groupFilterMember === m.accountKey;
+            const isSelf = m.accountKey === selfKey;
+            return `
+              <button type="button" data-group-member="${escapeHtml(m.accountKey)}"
+                class="px-2.5 py-1 rounded-full text-xs font-bold transition-colors ${
+                  active
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                }">
+                ${escapeHtml(m.accountName)}${isSelf ? ' (自分)' : ''}
+              </button>
+            `;
+          }),
+        ].join('');
+
+        // Subject options
+        const subSet = new Set();
+        state.groupRecords.forEach((r) => {
+          if (r.subjectName) subSet.add(r.subjectName);
+        });
+        el.groupFilterSubject.innerHTML = [
+          '<option value="all">すべての科目</option>',
+          ...[...subSet].map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`),
+        ].join('');
+        el.groupFilterSubject.value = state.groupFilterSubject;
+        el.groupFilterCategory.value = state.groupFilterCategory;
+
+        // Filter records
+        const q = state.groupSearchQuery.trim().toLowerCase();
+        const filtered = state.groupRecords.filter((r) => {
+          if (state.groupFilterMember !== 'all' && r.accountKey !== state.groupFilterMember) return false;
+          if (state.groupFilterCategory !== 'all') {
+            if (state.groupFilterCategory === '私立二次') {
+              if (r.timerCategory !== '私立二次' && r.timerCategory !== '私立') return false;
+            } else if ((r.timerCategory || '') !== state.groupFilterCategory) {
+              return false;
+            }
+          }
+          if (state.groupFilterSubject !== 'all' && (r.subjectName || '') !== state.groupFilterSubject) return false;
+          if (q) {
+            const hay = `${r.accountName || ''} ${r.timerCategory || ''} ${r.university || ''} ${r.year || ''} ${r.examNumber || ''} ${r.examName || ''} ${r.subjectName || ''} ${r.memo || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        // Summary stats
+        el.groupStatMembers.textContent = `${state.groupMembers.length}人`;
+        el.groupStatCount.textContent = `${filtered.length}回`;
+        const validRates = filtered.filter((r) => r.maxScore > 0).map((r) => (r.score / r.maxScore) * 100);
+        const avgRate = validRates.length > 0 ? Math.round(validRates.reduce((a, b) => a + b, 0) / validRates.length) : null;
+        el.groupStatRate.textContent = avgRate !== null ? `${avgRate}%` : '--%';
+
+        if (filtered.length === 0) {
+          el.groupRecordsEmpty.classList.remove('hidden');
+          el.groupRecordsList.innerHTML = '';
+          return;
+        }
+        el.groupRecordsEmpty.classList.add('hidden');
+
+        el.groupRecordsList.innerHTML = filtered.map((r) => {
+          const uid = `${r.accountKey}__${r.id}`;
+          const expanded = state.expandedGroupRecordIds.has(uid);
+          const rate = r.maxScore > 0 ? Math.round((r.score / r.maxScore) * 100) : 0;
+          const isOver = r.elapsedSeconds > r.targetSeconds;
+          const lapCount = Array.isArray(r.laps) ? r.laps.length : 0;
+          const isSelf = r.accountKey === selfKey;
+          const catStyle = r.timerCategory === '共通テスト'
+            ? 'bg-sky-50 text-sky-700 border-sky-200'
+            : (r.timerCategory === '私立二次' || r.timerCategory === '私立')
+            ? 'bg-violet-50 text-violet-700 border-violet-200'
+            : r.timerCategory === 'AI演習'
+            ? 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200'
+            : 'bg-slate-100 text-slate-700 border-slate-200';
+
+          return `
+            <article class="bg-white rounded-2xl border shadow-sm overflow-hidden ${isSelf ? 'border-indigo-200' : 'border-slate-200'}">
+              <div class="p-4 sm:p-5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="space-y-1 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isSelf ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-white'}">
+                        👤 ${escapeHtml(r.accountName)}${isSelf ? ' (自分)' : ''}
+                      </span>
+                      ${r.timerCategory ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${catStyle}">${escapeHtml(r.timerCategory)}</span>` : ''}
+                      ${r.university ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(r.university)}</span>` : ''}
+                      ${r.year ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(r.year)}年</span>` : ''}
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(r.subjectName)}</span>
+                      ${r.examNumber ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
+                      <span class="text-xs text-slate-400 tabular-nums ml-1">${formatDateJP(r.createdAt)}</span>
+                    </div>
+                    <h4 class="text-base font-bold text-slate-900 break-words">${escapeHtml(r.examName)}</h4>
+                  </div>
+
+                  <div class="text-right shrink-0">
+                    <div class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">
+                      ${r.score}<span class="text-xs sm:text-sm font-semibold text-slate-400"> / ${r.maxScore}点</span>
+                    </div>
+                    <div class="text-xs font-bold tabular-nums ${
+                      rate >= 80 ? 'text-emerald-600' : rate >= 60 ? 'text-indigo-600' : 'text-amber-600'
+                    }">
+                      得点率 ${rate}%
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex flex-wrap items-center gap-3 tabular-nums">
+                    <span class="inline-flex items-center gap-1 font-semibold ${isOver ? 'text-rose-600' : 'text-slate-700'}">
+                      ⏱ 所要時間: ${formatSeconds(r.elapsedSeconds)}
+                      <span class="text-slate-400 font-normal">（設定 ${Math.round((r.targetSeconds || 0) / 60)}分）</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 font-medium text-slate-600">
+                      🏁 ラップ: ${lapCount}件
+                    </span>
+                  </div>
+
+                  <button type="button" data-toggle-group-detail="${escapeHtml(uid)}"
+                    class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+                    ${expanded ? '詳細を閉じる ▲' : 'ラップ・詳細 ▼'}
+                  </button>
+                </div>
+              </div>
+
+              ${expanded ? `
+                <div class="bg-slate-50 border-t border-slate-200 px-4 sm:px-5 py-3.5 space-y-3">
+                  <div>
+                    <div class="text-xs font-bold text-slate-700 mb-2">ラップタイム詳細</div>
+                    ${lapCount > 0 ? `
+                      <div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+                        ${r.laps.map((l) => `
+                          <div class="px-3 py-2 flex items-center justify-between text-xs tabular-nums">
+                            <span class="font-semibold text-slate-800">#${l.index} ${escapeHtml(l.label)}</span>
+                            <div class="flex gap-4">
+                              <span class="text-slate-600">区間 <strong class="text-slate-900">${formatSeconds(l.splitMs / 1000)}</strong></span>
+                              <span class="text-slate-500">累計 ${formatSeconds(l.totalMs / 1000)}</span>
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : `<p class="text-xs text-slate-400">ラップ記録はありません</p>`}
+                  </div>
+                  ${r.memo ? `
+                    <div>
+                      <div class="text-xs font-bold text-slate-700 mb-1">メモ・振り返り</div>
+                      <p class="text-xs text-slate-700 whitespace-pre-wrap bg-white rounded-xl border border-slate-200 p-3">${escapeHtml(r.memo)}</p>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+      }
+
+      function closeNavMenu() {
+        el.navDropdownMenu.classList.add('hidden');
+        el.btnNavMenu.setAttribute('aria-expanded', 'false');
+      }
+
+      function toggleNavMenu() {
+        const isHidden = el.navDropdownMenu.classList.contains('hidden');
+        el.navDropdownMenu.classList.toggle('hidden', !isHidden);
+        el.btnNavMenu.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      }
+
       function switchTab(tab) {
         if (!state.currentUser) {
           updateAuthGate();
           return;
         }
+        closeNavMenu();
         state.activeTab = tab;
-        const activeCls = 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1';
-        const inactiveCls = 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1';
+        const activeCls = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1 shrink-0';
+        const inactiveCls = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1 shrink-0';
+        const menuActiveCls = 'w-full px-3 py-2.5 rounded-xl text-left text-sm font-bold bg-indigo-50 text-indigo-700 transition-colors flex items-center justify-between';
+        const menuInactiveCls = 'w-full px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors flex items-center justify-between';
 
         el.viewTimer.classList.toggle('hidden', tab !== 'timer');
         el.viewHistory.classList.toggle('hidden', tab !== 'history');
         el.viewTodo.classList.toggle('hidden', tab !== 'todo');
         el.viewRanking.classList.toggle('hidden', tab !== 'ranking');
+        el.viewGroup.classList.toggle('hidden', tab !== 'group');
 
         el.tabTimer.className = tab === 'timer' ? activeCls : inactiveCls;
         el.tabHistory.className = tab === 'history' ? activeCls : inactiveCls;
-        el.tabTodo.className = tab === 'todo' ? activeCls : inactiveCls;
-        el.tabRanking.className = tab === 'ranking' ? activeCls : inactiveCls;
+
+        const isMenuTab = tab === 'todo' || tab === 'ranking' || tab === 'group';
+        el.btnNavMenu.className = isMenuTab ? activeCls : inactiveCls;
+        el.navMenuLabel.textContent = tab === 'todo' ? 'ToDo' : tab === 'ranking' ? '順位' : tab === 'group' ? 'グループ' : 'メニュー';
+
+        el.tabTodo.className = tab === 'todo' ? menuActiveCls : menuInactiveCls;
+        el.tabRanking.className = tab === 'ranking' ? menuActiveCls : menuInactiveCls;
+        el.tabGroup.className = tab === 'group' ? menuActiveCls : menuInactiveCls;
 
         el.tabTimer.setAttribute('aria-selected', tab === 'timer' ? 'true' : 'false');
         el.tabHistory.setAttribute('aria-selected', tab === 'history' ? 'true' : 'false');
         el.tabTodo.setAttribute('aria-selected', tab === 'todo' ? 'true' : 'false');
         el.tabRanking.setAttribute('aria-selected', tab === 'ranking' ? 'true' : 'false');
+        el.tabGroup.setAttribute('aria-selected', tab === 'group' ? 'true' : 'false');
 
         if (tab === 'history') {
           renderHistory();
@@ -2687,6 +3464,11 @@
         } else if (tab === 'ranking') {
           renderRankingOptInUI();
           loadRankingData();
+        } else if (tab === 'group') {
+          renderGroupSection();
+          if (state.activeGroupKey) {
+            loadGroupData(state.activeGroupKey);
+          }
         }
       }
 
@@ -2719,8 +3501,68 @@
       // Event Listeners
       el.tabTimer.addEventListener('click', () => switchTab('timer'));
       el.tabHistory.addEventListener('click', () => switchTab('history'));
+      el.btnNavMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleNavMenu();
+      });
+      document.addEventListener('click', (e) => {
+        if (!el.navDropdownMenu.classList.contains('hidden') && !el.navDropdownMenu.contains(e.target) && !el.btnNavMenu.contains(e.target)) {
+          closeNavMenu();
+        }
+      });
       el.tabTodo.addEventListener('click', () => switchTab('todo'));
       el.tabRanking.addEventListener('click', () => switchTab('ranking'));
+      el.tabGroup.addEventListener('click', () => switchTab('group'));
+
+      el.btnToggleGroupForm.addEventListener('click', () => {
+        state.groupFormOpen = !state.groupFormOpen;
+        renderGroupSection();
+      });
+      el.groupModeJoin.addEventListener('click', () => setGroupMode('join'));
+      el.groupModeCreate.addEventListener('click', () => setGroupMode('create'));
+      el.inputGroupPin.addEventListener('input', clearGroupPinHighlight);
+      el.groupForm.addEventListener('submit', handleGroupSubmit);
+      el.groupTabsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-select-group]');
+        if (!btn) return;
+        state.activeGroupKey = btn.dataset.selectGroup;
+        state.groupFilterMember = 'all';
+        renderGroupSection();
+        loadGroupData(state.activeGroupKey);
+      });
+      el.btnRefreshGroup.addEventListener('click', () => {
+        if (state.activeGroupKey) loadGroupData(state.activeGroupKey);
+      });
+      el.btnLeaveGroup.addEventListener('click', leaveCurrentGroup);
+      el.groupMemberChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-group-member]');
+        if (!btn) return;
+        state.groupFilterMember = btn.dataset.groupMember;
+        renderGroupSection();
+      });
+      el.groupFilterSearch.addEventListener('input', (e) => {
+        state.groupSearchQuery = e.target.value;
+        renderGroupSection();
+      });
+      el.groupFilterCategory.addEventListener('change', (e) => {
+        state.groupFilterCategory = e.target.value;
+        renderGroupSection();
+      });
+      el.groupFilterSubject.addEventListener('change', (e) => {
+        state.groupFilterSubject = e.target.value;
+        renderGroupSection();
+      });
+      el.groupRecordsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-group-detail]');
+        if (!btn) return;
+        const uid = btn.dataset.toggleGroupDetail;
+        if (state.expandedGroupRecordIds.has(uid)) {
+          state.expandedGroupRecordIds.delete(uid);
+        } else {
+          state.expandedGroupRecordIds.add(uid);
+        }
+        renderGroupSection();
+      });
 
       el.todoForm.addEventListener('submit', handleTodoSubmit);
       el.btnTodoCancelEdit.addEventListener('click', resetTodoForm);
@@ -2811,11 +3653,29 @@
         }
       });
 
-      [el.panelKyotsu, el.panelShiritsu].forEach((panel) => {
+      [el.panelKyotsu, el.shiritsuPresetsGrid].forEach((panel) => {
         panel.addEventListener('click', (e) => {
           const btn = e.target.closest('[data-preset-id]');
           if (btn) selectPreset(btn.dataset.presetId);
         });
+      });
+
+      el.btnShiritsuMinus.addEventListener('click', () => {
+        const cur = parseInt(el.inputShiritsuMinutes.value, 10) || 5;
+        applyShiritsuCustomMinutes(cur - 5, true);
+      });
+      el.btnShiritsuPlus.addEventListener('click', () => {
+        const cur = parseInt(el.inputShiritsuMinutes.value, 10) || 5;
+        applyShiritsuCustomMinutes(cur + 5, true);
+      });
+      el.btnShiritsuSet.addEventListener('click', () => {
+        applyShiritsuCustomMinutes(el.inputShiritsuMinutes.value, false);
+      });
+      el.inputShiritsuMinutes.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyShiritsuCustomMinutes(el.inputShiritsuMinutes.value, false);
+        }
       });
 
       el.btnCustomMinus.addEventListener('click', () => {
@@ -2838,8 +3698,15 @@
 
       el.btnSoundToggle.addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
-        el.soundIcon.textContent = state.soundEnabled ? '🔔' : '🔕';
-        el.soundLabel.textContent = state.soundEnabled ? '終了音 ON' : '終了音 OFF';
+        try { localStorage.setItem(SOUND_STORAGE_KEY, state.soundEnabled ? '1' : '0'); } catch (e) {}
+        if (state.soundEnabled) {
+          unlockAudioContext();
+          showToast('終了音を ON にしました');
+        } else {
+          stopAllAlarmSounds();
+          showToast('終了音を OFF にしました');
+        }
+        renderSoundButton();
       });
 
       el.btnStartPause.addEventListener('click', toggleStartPause);
@@ -2969,6 +3836,12 @@
       el.authForm.addEventListener('submit', handleAuthSubmit);
 
       // Initialize
+      try {
+        const savedSound = localStorage.getItem(SOUND_STORAGE_KEY);
+        if (savedSound === '0') state.soundEnabled = false;
+        else if (savedSound === '1') state.soundEnabled = true;
+      } catch (e) {}
+      renderSoundButton();
       loadRankingOptInLocal();
       renderRankingOptInUI();
       switchTimerMode('kyotsu');
