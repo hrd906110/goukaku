@@ -1,3 +1,5 @@
+スマホ画面だとプレビューの保存ボタンが分かりにくいので、このままコピーできる形で5回に分けてお送りします。
+まずは 【Part 1 / 5】 です。これをコピーして GitHub の index.html の一番上に貼り付けたら、「次」 と送ってください。
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -55,23 +57,94 @@
           <span id="account-label" class="max-w-[84px] truncate">ログイン</span>
         </button>
 
-        <nav class="flex items-center bg-slate-100 p-1 rounded-xl shrink-0" role="tablist">
+        <nav id="main-nav" class="hidden flex items-center bg-slate-100 p-1 rounded-xl shrink-0" role="tablist">
           <button id="tab-timer" type="button" role="tab" aria-selected="true"
-            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+            class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
             タイマー
           </button>
           <button id="tab-history" type="button" role="tab" aria-selected="false"
-            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
-            <span>すべて履歴</span>
+            class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1">
+            <span><span class="hidden sm:inline">すべて</span>履歴</span>
             <span id="history-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-bold tabular-nums">0</span>
+          </button>
+          <button id="tab-todo" type="button" role="tab" aria-selected="false"
+            class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1">
+            <span>ToDo</span>
+            <span id="todo-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-bold tabular-nums">0</span>
+          </button>
+          <button id="tab-ranking" type="button" role="tab" aria-selected="false"
+            class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1">
+            <span>🏆</span>
+            <span class="hidden sm:inline">ランキング</span>
+            <span class="sm:hidden">順位</span>
           </button>
         </nav>
       </div>
     </div>
   </header>
 
+  <!-- ==================== AUTH GATE (REQUIRED LOGIN / SIGNUP) ==================== -->
+  <section id="auth-gate" class="flex-1 flex items-center justify-center px-4 py-8">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-5 bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path d="M12 9v4l2.5 2.5"></path>
+              <path d="M9 2h6"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-extrabold tracking-tight">過去問タイマー</h2>
+            <p class="text-xs text-indigo-100 mt-0.5">ご利用にはログイン、またはアカウント作成が必要です</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+          <button id="auth-mode-login" type="button"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all">
+            ログイン
+          </button>
+          <button id="auth-mode-signup" type="button"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+            新規アカウント作成
+          </button>
+        </div>
+
+        <form id="auth-form" class="space-y-3.5">
+          <div>
+            <label for="input-auth-name" class="block text-xs font-bold text-slate-700 mb-1">アカウント名</label>
+            <input id="input-auth-name" type="text" required autocomplete="username" placeholder="例: taro_2027"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="input-auth-pin" class="block text-xs font-bold text-slate-700 mb-1">パスワード（数字4桁）</label>
+            <input id="input-auth-pin" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" required
+              placeholder="例: 1234"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 tracking-widest tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <p id="auth-hint" class="text-[11px] text-slate-500">
+            作成したアカウント名と4桁のパスワードを入力してください。
+          </p>
+
+          <div id="auth-error" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+          <button id="btn-auth-submit" type="submit"
+            class="w-full py-3 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors">
+            ログインする
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- Main Content -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 sm:py-6">
+  <main id="main-content" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-5 sm:py-6">
 
     <!-- ==================== TIMER VIEW ==================== -->
     <section id="view-timer" class="space-y-4 sm:space-y-5">
@@ -95,7 +168,7 @@
           </button>
           <button id="mode-shiritsu" type="button"
             class="py-2 rounded-lg text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
-            私立
+            私立二次
           </button>
           <button id="mode-ai" type="button"
             class="py-2 rounded-lg text-[11px] sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
@@ -304,7 +377,7 @@
               class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="all">すべての種類</option>
               <option value="共通テスト">共通テスト</option>
-              <option value="私立">私立</option>
+              <option value="私立二次">私立二次</option>
               <option value="AI演習">AI演習</option>
               <option value="カスタム">カスタム</option>
             </select>
@@ -343,20 +416,196 @@
         <!-- History items rendered by JS -->
       </div>
     </section>
-  </main>
 
+    <!-- ==================== RANKING VIEW ==================== -->
+    <section id="view-ranking" class="hidden space-y-4">
+
+      <!-- Ranking Opt-in / Opt-out Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-900">共通テスト ランキング表示</h2>
+            <span id="ranking-optin-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">ON</span>
+          </div>
+          <p id="ranking-optin-desc" class="text-xs text-slate-500 mt-0.5">
+            あなたの共通テストの最高記録がランキングに表示されます
+          </p>
+        </div>
+
+        <button id="btn-ranking-optin" type="button" role="switch" aria-checked="true"
+          class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-indigo-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+          <span id="ranking-optin-knob"
+            class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 translate-x-5"></span>
+        </button>
+      </div>
+
+      <!-- Subject Filter & Refresh -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">🏆 共通テスト 科目別ランキング</h3>
+            <p class="text-[11px] text-slate-500">各アカウントのベストスコア（得点率順）を表示します</p>
+          </div>
+          <button id="btn-refresh-ranking" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors flex items-center gap-1 shrink-0">
+            <span>↻</span>
+            <span>更新</span>
+          </button>
+        </div>
+
+        <div id="ranking-subject-tabs" class="flex flex-wrap gap-1.5">
+          <!-- Subject chips rendered by JS -->
+        </div>
+
+        <div id="ranking-status-note" class="hidden text-xs font-medium px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800"></div>
+      </div>
+
+      <!-- My Rank Card -->
+      <div id="my-rank-banner" class="hidden bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-semibold text-indigo-100">あなたの現在の順位（<span id="my-rank-subject"></span>）</div>
+          <div class="mt-0.5 flex items-baseline gap-2">
+            <span id="my-rank-pos" class="text-2xl font-extrabold tabular-nums">1位</span>
+            <span id="my-rank-total" class="text-xs text-indigo-100 tabular-nums">/ 1人中</span>
+          </div>
+        </div>
+        <div class="text-right tabular-nums">
+          <div id="my-rank-score" class="text-lg font-extrabold">0 / 100点</div>
+          <div id="my-rank-rate" class="text-xs font-bold text-indigo-100">得点率 0%</div>
+        </div>
+      </div>
+
+      <!-- Leaderboard List -->
+      <div id="ranking-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2 shadow-sm">
+        <div class="text-3xl">🏆</div>
+        <h3 class="text-sm font-bold text-slate-800">まだランキングデータがありません</h3>
+        <p class="text-xs text-slate-500 max-w-sm mx-auto">
+          共通テストの記録を保存し、ランキング表示をONにするとここに順位が表示されます。
+        </p>
+      </div>
+
+      <div id="ranking-list" class="space-y-2.5">
+        <!-- Ranking rows rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TODO VIEW ==================== -->
+    <section id="view-todo" class="hidden space-y-4">
+
+      <!-- Add / Edit ToDo Form -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="todo-form-title" class="text-sm font-bold text-slate-900">📝 勉強のToDoを追加</h2>
+          <button id="btn-todo-cancel-edit" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">
+            編集をキャンセル
+          </button>
+        </div>
+
+        <form id="todo-form" class="space-y-3">
+          <div>
+            <input id="todo-input-title" type="text" required placeholder="やることを入力（例: 早稲田 2024 英語の大問3を復習）"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="todo-input-subject" class="block text-[11px] font-bold text-slate-500 mb-1">科目・分類</label>
+              <select id="todo-input-subject" class="w-full px-2.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="国語">国語</option>
+                <option value="日本史">日本史</option>
+                <option value="英語R">英語R</option>
+                <option value="英語L">英語L</option>
+                <option value="英語">英語</option>
+                <option value="共通テスト">共通テスト</option>
+                <option value="私立二次">私立二次</option>
+                <option value="その他">その他</option>
+              </select>
+            </div>
+            <div>
+              <label for="todo-input-priority" class="block text-[11px] font-bold text-slate-500 mb-1">優先度</label>
+              <select id="todo-input-priority" class="w-full px-2.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="high">高</option>
+                <option value="medium" selected>中</option>
+                <option value="low">低</option>
+              </select>
+            </div>
+            <div>
+              <label for="todo-input-due" class="block text-[11px] font-bold text-slate-500 mb-1">目標日（任意）</label>
+              <input id="todo-input-due" type="date"
+                class="w-full px-2.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <button id="btn-todo-submit" type="submit"
+            class="w-full py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors">
+            ToDoに追加する
+          </button>
+        </form>
+      </div>
+
+      <!-- Progress & Filter Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-700">達成状況: <span id="todo-progress-text" class="text-indigo-600 tabular-nums">0 / 0件完了</span></span>
+          <span id="todo-progress-pct" class="text-emerald-600 tabular-nums">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+          <div id="todo-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div id="todo-filter-tabs" class="flex items-center gap-1.5">
+            <button type="button" data-todo-filter="active"
+              class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white transition-colors">未完了</button>
+            <button type="button" data-todo-filter="all"
+              class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">すべて</button>
+            <button type="button" data-todo-filter="done"
+              class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">完了済み</button>
+          </div>
+          <button id="btn-clear-done-todos" type="button"
+            class="text-xs font-semibold text-rose-600 hover:underline">
+            完了済みを削除
+          </button>
+        </div>
+      </div>
+
+      <!-- ToDo List -->
+      <div id="todo-empty" class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2 shadow-sm">
+        <div class="text-3xl">✅</div>
+        <h3 class="text-sm font-bold text-slate-800">ToDoはありません</h3>
+        <p class="text-xs text-slate-500 max-w-sm mx-auto">
+          上のフォームから復習したい過去問や参考書のタスクを追加しましょう。
+        </p>
+      </div>
+
+      <div id="todo-list" class="space-y-2.5">
+        <!-- ToDo items rendered by JS -->
+      </div>
+    </section>
+  </main>
   <!-- ==================== SELF-GRADING MODAL ==================== -->
   <div id="grading-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-slate-900">自己採点・記録の保存</h3>
-          <p class="text-xs text-slate-500">過去問名と点数を入力して履歴に保存します</p>
+          <h3 id="grading-modal-title" class="text-base font-bold text-slate-900">自己採点・記録の保存</h3>
+          <p id="grading-modal-subtitle" class="text-xs text-slate-500">過去問名と点数を入力して履歴に保存します</p>
         </div>
         <button id="btn-close-grading" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
       </div>
 
       <form id="grading-form" class="p-5 space-y-3.5 overflow-y-auto">
+        <!-- 種類 -->
+        <div>
+          <label for="input-timer-category" class="block text-xs font-bold text-slate-700 mb-1">種類</label>
+          <select id="input-timer-category" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="共通テスト">共通テスト</option>
+            <option value="私立二次">私立二次</option>
+            <option value="AI演習">AI演習</option>
+            <option value="カスタム">カスタム</option>
+          </select>
+        </div>
+
         <!-- 1. 大学名 -->
         <div>
           <label for="input-university" class="block text-xs font-bold text-slate-700 mb-1">1. 大学名</label>
@@ -446,7 +695,7 @@
             class="flex-1 py-3 px-4 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
             キャンセル
           </button>
-          <button type="submit"
+          <button id="btn-submit-grading" type="submit"
             class="flex-2 flex-grow py-3 px-5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors">
             保存する
           </button>
@@ -473,57 +722,7 @@
     </div>
   </div>
 
-  <!-- ==================== AUTH MODAL ==================== -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">アカウント同期</h3>
-          <p class="text-xs text-slate-500">どの端末からでも同じ履歴を見られます</p>
-        </div>
-        <button id="btn-close-auth" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
-      </div>
 
-      <div class="p-5 space-y-4">
-        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
-          <button id="auth-mode-login" type="button"
-            class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all">
-            ログイン
-          </button>
-          <button id="auth-mode-signup" type="button"
-            class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
-            新規アカウント作成
-          </button>
-        </div>
-
-        <form id="auth-form" class="space-y-3.5">
-          <div>
-            <label for="input-auth-name" class="block text-xs font-bold text-slate-700 mb-1">アカウント名</label>
-            <input id="input-auth-name" type="text" required autocomplete="username" placeholder="例: taro_2027"
-              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-
-          <div>
-            <label for="input-auth-pin" class="block text-xs font-bold text-slate-700 mb-1">パスワード（数字4桁）</label>
-            <input id="input-auth-pin" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" required
-              placeholder="例: 1234"
-              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 tracking-widest tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-
-          <p id="auth-hint" class="text-[11px] text-slate-500">
-            作成したアカウント名と4桁のパスワードを入力してください。
-          </p>
-
-          <div id="auth-error" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-
-          <button id="btn-auth-submit" type="submit"
-            class="w-full py-3 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors">
-            ログインする
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
 
   <!-- Toast -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
@@ -534,6 +733,8 @@
     (() => {
       const STORAGE_KEY = 'kakomon_timer_history_v1';
       const AUTH_SESSION_KEY = 'kakomon_timer_auth_v1';
+      const RANKING_OPTIN_KEY = 'kakomon_timer_ranking_optin_v1';
+      const TODOS_STORAGE_KEY = 'kakomon_timer_todos_v1';
 
       const FIREBASE_CONFIG = {
         apiKey: "AIzaSyANz9y9V4bF-Fb81Pyvp9DUSbKKpWKHmQA",
@@ -559,17 +760,17 @@
 
       const KYOTSU_PRESETS = [
         { id: 'kyotsu_kokugo', name: '国語', minutes: 90, defaultMax: 200 },
-        { id: 'kyotsu_eng_r', name: '英語(R)', minutes: 80, defaultMax: 100 },
-        { id: 'kyotsu_eng_l', name: '英語(L)', minutes: 30, defaultMax: 100 },
         { id: 'kyotsu_nihonshi', name: '日本史', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_eng_r', name: '英語R', minutes: 80, defaultMax: 100 },
+        { id: 'kyotsu_eng_l', name: '英語L', minutes: 30, defaultMax: 100 },
       ];
 
       const SHIRITSU_PRESETS = [
-        { id: 'shiritsu_60', name: '私立 60分', minutes: 60, defaultMax: 100 },
-        { id: 'shiritsu_70', name: '私立 70分', minutes: 70, defaultMax: 100 },
-        { id: 'shiritsu_80', name: '私立 80分', minutes: 80, defaultMax: 100 },
-        { id: 'shiritsu_90', name: '私立 90分', minutes: 90, defaultMax: 100 },
-        { id: 'shiritsu_100', name: '私立 100分', minutes: 100, defaultMax: 150 },
+        { id: 'shiritsu_60', name: '私立二次 60分', minutes: 60, defaultMax: 100 },
+        { id: 'shiritsu_70', name: '私立二次 70分', minutes: 70, defaultMax: 100 },
+        { id: 'shiritsu_80', name: '私立二次 80分', minutes: 80, defaultMax: 100 },
+        { id: 'shiritsu_90', name: '私立二次 90分', minutes: 90, defaultMax: 100 },
+        { id: 'shiritsu_100', name: '私立二次 100分', minutes: 100, defaultMax: 150 },
       ];
 
       const PRESETS = [...KYOTSU_PRESETS, ...SHIRITSU_PRESETS];
@@ -592,11 +793,13 @@
         'その他(入力)',
       ];
 
+      const KYOTSU_SUBJECTS = ['国語', '日本史', '英語R', '英語L', 'その他(入力)'];
+      const SHIRITSU_SUBJECTS = ['国語', '英語', '日本史', 'その他(入力)'];
       const GRADING_SUBJECTS = [
-        '日本史',
         '国語',
-        '英語(R)',
-        '英語(L)',
+        '日本史',
+        '英語R',
+        '英語L',
         '英語',
         'その他(入力)',
       ];
@@ -628,8 +831,16 @@
         expandedHistoryIds: new Set(),
         authMode: 'login', // 'login' | 'signup'
         currentUser: null, // { accountName, accountKey }
+        rankingOptIn: true,
+        rankingSubject: '国語',
+        rankingRecords: [], // { accountKey, accountName, subjectName, score, maxScore, rate, elapsedSeconds, year, examName }
+        rankingLoading: false,
+        todos: [], // { id, title, subject, priority, dueDate, done, createdAt }
+        todoFilter: 'active', // 'active' | 'all' | 'done'
+        editingTodoId: '',
       };
       let unsubscribeFirestore = null;
+      let unsubscribeTodos = null;
 
       let timerInterval = null;
       let confirmCallback = null;
@@ -637,11 +848,52 @@
 
       // DOM Elements
       const el = {
+        mainNav: document.getElementById('main-nav'),
+        mainContent: document.getElementById('main-content'),
+        authGate: document.getElementById('auth-gate'),
+
         tabTimer: document.getElementById('tab-timer'),
         tabHistory: document.getElementById('tab-history'),
+        tabTodo: document.getElementById('tab-todo'),
+        tabRanking: document.getElementById('tab-ranking'),
         viewTimer: document.getElementById('view-timer'),
         viewHistory: document.getElementById('view-history'),
+        viewTodo: document.getElementById('view-todo'),
+        viewRanking: document.getElementById('view-ranking'),
         historyBadge: document.getElementById('history-badge'),
+        todoBadge: document.getElementById('todo-badge'),
+
+        todoFormTitle: document.getElementById('todo-form-title'),
+        btnTodoCancelEdit: document.getElementById('btn-todo-cancel-edit'),
+        todoForm: document.getElementById('todo-form'),
+        todoInputTitle: document.getElementById('todo-input-title'),
+        todoInputSubject: document.getElementById('todo-input-subject'),
+        todoInputPriority: document.getElementById('todo-input-priority'),
+        todoInputDue: document.getElementById('todo-input-due'),
+        btnTodoSubmit: document.getElementById('btn-todo-submit'),
+        todoProgressText: document.getElementById('todo-progress-text'),
+        todoProgressPct: document.getElementById('todo-progress-pct'),
+        todoProgressBar: document.getElementById('todo-progress-bar'),
+        todoFilterTabs: document.getElementById('todo-filter-tabs'),
+        btnClearDoneTodos: document.getElementById('btn-clear-done-todos'),
+        todoEmpty: document.getElementById('todo-empty'),
+        todoList: document.getElementById('todo-list'),
+
+        btnRankingOptin: document.getElementById('btn-ranking-optin'),
+        rankingOptinKnob: document.getElementById('ranking-optin-knob'),
+        rankingOptinBadge: document.getElementById('ranking-optin-badge'),
+        rankingOptinDesc: document.getElementById('ranking-optin-desc'),
+        btnRefreshRanking: document.getElementById('btn-refresh-ranking'),
+        rankingSubjectTabs: document.getElementById('ranking-subject-tabs'),
+        rankingStatusNote: document.getElementById('ranking-status-note'),
+        myRankBanner: document.getElementById('my-rank-banner'),
+        myRankSubject: document.getElementById('my-rank-subject'),
+        myRankPos: document.getElementById('my-rank-pos'),
+        myRankTotal: document.getElementById('my-rank-total'),
+        myRankScore: document.getElementById('my-rank-score'),
+        myRankRate: document.getElementById('my-rank-rate'),
+        rankingEmpty: document.getElementById('ranking-empty'),
+        rankingList: document.getElementById('ranking-list'),
 
         modeKyotsu: document.getElementById('mode-kyotsu'),
         modeShiritsu: document.getElementById('mode-shiritsu'),
@@ -697,7 +949,11 @@
         historyList: document.getElementById('history-list'),
 
         gradingModal: document.getElementById('grading-modal'),
+        gradingModalTitle: document.getElementById('grading-modal-title'),
+        gradingModalSubtitle: document.getElementById('grading-modal-subtitle'),
         gradingForm: document.getElementById('grading-form'),
+        btnSubmitGrading: document.getElementById('btn-submit-grading'),
+        inputTimerCategory: document.getElementById('input-timer-category'),
         btnCloseGrading: document.getElementById('btn-close-grading'),
         btnCancelGrading: document.getElementById('btn-cancel-grading'),
         inputUniversity: document.getElementById('input-university'),
@@ -725,8 +981,7 @@
         btnAccount: document.getElementById('btn-account'),
         accountDot: document.getElementById('account-dot'),
         accountLabel: document.getElementById('account-label'),
-        authModal: document.getElementById('auth-modal'),
-        btnCloseAuth: document.getElementById('btn-close-auth'),
+
         authModeLogin: document.getElementById('auth-mode-login'),
         authModeSignup: document.getElementById('auth-mode-signup'),
         authForm: document.getElementById('auth-form'),
@@ -785,6 +1040,13 @@
         return await hashText('acct:' + normalized);
       }
 
+      function updateAuthGate() {
+        const loggedIn = Boolean(state.currentUser);
+        el.authGate.classList.toggle('hidden', loggedIn);
+        el.mainContent.classList.toggle('hidden', !loggedIn);
+        el.mainNav.classList.toggle('hidden', !loggedIn);
+      }
+
       function renderAccountUI() {
         if (state.currentUser) {
           el.accountDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
@@ -792,9 +1054,10 @@
           el.btnAccount.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors flex items-center gap-1.5';
         } else {
           el.accountDot.className = 'w-2 h-2 rounded-full bg-slate-300';
-          el.accountLabel.textContent = 'ログイン';
+          el.accountLabel.textContent = '未ログイン';
           el.btnAccount.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5';
         }
+        updateAuthGate();
       }
 
       function startCloudSync(accountKey) {
@@ -818,6 +1081,54 @@
           }, () => {
             showToast('クラウド同期の読み込みに失敗しました');
           });
+
+        if (unsubscribeTodos) {
+          unsubscribeTodos();
+          unsubscribeTodos = null;
+        }
+        unsubscribeTodos = db
+          .collection('accounts')
+          .doc(accountKey)
+          .collection('todos')
+          .orderBy('createdAt', 'desc')
+          .onSnapshot((snapshot) => {
+            const cloudTodos = [];
+            snapshot.forEach((doc) => {
+              cloudTodos.push(doc.data());
+            });
+            state.todos = cloudTodos;
+            renderTodos();
+          }, () => {
+            showToast('ToDoの同期に失敗しました');
+          });
+      }
+
+      async function saveTodoToCloud(todo) {
+        if (!db || !state.currentUser) return;
+        try {
+          await db
+            .collection('accounts')
+            .doc(state.currentUser.accountKey)
+            .collection('todos')
+            .doc(todo.id)
+            .set(todo);
+        } catch (e) {
+          showToast('ToDoの保存に失敗しました');
+        }
+      }
+
+      async function deleteTodoFromCloud(todoId) {
+        if (!db || !state.currentUser) return;
+        try {
+          await db
+            .collection('accounts')
+            .doc(state.currentUser.accountKey)
+            .collection('todos')
+            .doc(todoId)
+            .delete();
+        } catch (e) {
+          showToast('ToDoの削除に失敗しました');
+        }
       }
 
       async function saveRecordToCloud(record) {
@@ -868,20 +1179,28 @@
         setAuthMode('login');
         el.inputAuthName.value = '';
         el.inputAuthPin.value = '';
-        el.authModal.classList.remove('hidden');
+        updateAuthGate();
         setTimeout(() => el.inputAuthName.focus(), 50);
       }
 
       function closeAuthModal() {
-        el.authModal.classList.add('hidden');
+        updateAuthGate();
       }
 
-      function showAuthError(msg) {
+      function showAuthError(msg, focusPin = false) {
         el.authError.textContent = msg;
         el.authError.classList.remove('hidden');
+        if (focusPin) {
+          el.inputAuthPin.classList.add('border-rose-400', 'ring-2', 'ring-rose-200');
+          el.inputAuthPin.focus();
+          el.inputAuthPin.select();
+        }
       }
 
-      async function handleAuthSubmit(e) {
+      function clearAuthPinHighlight() {
+        el.inputAuthPin.classList.remove('border-rose-400', 'ring-2', 'ring-rose-200');
+      }
+            async function handleAuthSubmit(e) {
         e.preventDefault();
         if (!db) {
           showAuthError('クラウド接続の準備ができていません。ネットワークを確認してください。');
@@ -916,6 +1235,7 @@
             await docRef.set({
               accountName,
               pinHash,
+              rankingOptIn: state.rankingOptIn,
               createdAt: new Date().toISOString(),
             });
             // Migrate existing local history to cloud
@@ -940,10 +1260,16 @@
             }
             const data = snap.data();
             if (data.pinHash !== pinHash) {
-              showAuthError('パスワードが違います。');
+              showAuthError('パスワードが違います', true);
+              showToast('パスワードが違います');
               return;
             }
             state.currentUser = { accountName: data.accountName || accountName, accountKey };
+            if (typeof data.rankingOptIn === 'boolean') {
+              state.rankingOptIn = data.rankingOptIn;
+              saveRankingOptInLocal();
+              renderRankingOptInUI();
+            }
             try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ accountName: state.currentUser.accountName, accountKey, pinHash })); } catch (err) {}
             renderAccountUI();
             startCloudSync(accountKey);
@@ -954,7 +1280,7 @@
           showAuthError('通信エラーが発生しました。Firestoreの設定（テストモード）を確認してください。');
         } finally {
           el.btnAuthSubmit.disabled = false;
-          setAuthMode(state.authMode);
+          el.btnAuthSubmit.textContent = state.authMode === 'login' ? 'ログインする' : 'アカウントを作成して同期';
         }
       }
 
@@ -963,11 +1289,23 @@
           unsubscribeFirestore();
           unsubscribeFirestore = null;
         }
+        if (unsubscribeTodos) {
+          unsubscribeTodos();
+          unsubscribeTodos = null;
+        }
+        if (state.isRunning) {
+          stopTimerInterval();
+          state.isRunning = false;
+          renderTimerControls();
+        }
         state.currentUser = null;
+        state.history = [];
+        state.todos = [];
         try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
-        loadHistory();
         renderAccountUI();
         renderHistory();
+        renderTodos();
+        openAuthModal();
         showToast('ログアウトしました');
       }
 
@@ -980,7 +1318,13 @@
           if (!saved || !saved.accountKey || !saved.pinHash) return;
           const snap = await db.collection('accounts').doc(saved.accountKey).get();
           if (snap.exists && snap.data().pinHash === saved.pinHash) {
-            state.currentUser = { accountName: snap.data().accountName || saved.accountName, accountKey: saved.accountKey };
+            const sData = snap.data();
+            state.currentUser = { accountName: sData.accountName || saved.accountName, accountKey: saved.accountKey };
+            if (typeof sData.rankingOptIn === 'boolean') {
+              state.rankingOptIn = sData.rankingOptIn;
+              saveRankingOptInLocal();
+              renderRankingOptInUI();
+            }
             renderAccountUI();
             startCloudSync(saved.accountKey);
           }
@@ -1083,7 +1427,7 @@
           return { ...found, category: '共通テスト', displayLabel: `共通テスト ${found.name}` };
         }
         if (found.id.startsWith('shiritsu_')) {
-          return { ...found, category: '私立', displayLabel: found.name };
+          return { ...found, category: '私立二次', displayLabel: found.name };
         }
         return { ...found, category: 'カスタム', displayLabel: found.name };
       }
@@ -1401,30 +1745,54 @@
         el.inputYearOther.classList.toggle('hidden', el.inputYear.value !== 'その他(入力)');
       }
 
+      function getSubjectsForCategory(category) {
+        if (category === '共通テスト') return KYOTSU_SUBJECTS;
+        if (category === '私立二次' || category === '私立') return SHIRITSU_SUBJECTS;
+        return GRADING_SUBJECTS;
+      }
+
+      function populateSubjectOptions(category, preferredValue = '') {
+        const list = getSubjectsForCategory(category);
+        el.inputSubject.innerHTML = list.map(
+          (sub) => `<option value="${sub}">${sub}</option>`
+        ).join('');
+        if (preferredValue && list.includes(preferredValue)) {
+          el.inputSubject.value = preferredValue;
+        }
+      }
+
+      function populateGradingSelects(category = '共通テスト') {
+        el.inputUniversity.innerHTML = UNIVERSITIES.map(
+          (u) => `<option value="${u}">${u}</option>`
+        ).join('');
+        populateSubjectOptions(category);
+        el.inputYear.innerHTML = YEARS.map(
+          (y) => `<option value="${y}">${y === 'その他(入力)' ? y : `${y}年`}</option>`
+        ).join('');
+      }
+
       // Grading modal
       function openGradingModal(isManual = false) {
         if (state.isRunning) {
           toggleStartPause();
         }
         const preset = getCurrentPreset();
+        const initialCategory = isManual
+          ? '共通テスト'
+          : (preset.category || 'カスタム');
+        populateGradingSelects(initialCategory);
 
-        el.inputUniversity.innerHTML = UNIVERSITIES.map(
-          (u) => `<option value="${u}">${u}</option>`
-        ).join('');
-        el.inputSubject.innerHTML = GRADING_SUBJECTS.map(
-          (sub) => `<option value="${sub}">${sub}</option>`
-        ).join('');
-        el.inputYear.innerHTML = YEARS.map(
-          (y) => `<option value="${y}">${y === 'その他(入力)' ? y : `${y}年`}</option>`
-        ).join('');
+        el.gradingModalTitle.textContent = isManual ? '記録を手動で追加' : '自己採点・記録の保存';
+        el.gradingModalSubtitle.textContent = '過去問名と点数を入力して履歴に保存します';
+        el.btnSubmitGrading.textContent = '保存する';
 
         // Smart defaults from active preset
         if (preset.id.startsWith('kyotsu_')) {
           el.inputUniversity.value = '共通テスト';
           const subMap = {
             kyotsu_kokugo: '国語',
-            kyotsu_eng_r: '英語(R)',
-            kyotsu_eng_l: '英語(L)',
+            kyotsu_eng_r: '英語R',
+            kyotsu_eng_l: '英語L',
             kyotsu_nihonshi: '日本史',
           };
           el.inputSubject.value = subMap[preset.id] || '国語';
@@ -1436,6 +1804,7 @@
           el.inputSubject.value = '日本史';
         }
         el.inputYear.value = '2025';
+        el.inputTimerCategory.value = initialCategory;
 
         el.inputUniversityOther.value = '';
         el.inputSubjectOther.value = '';
@@ -1467,11 +1836,80 @@
         }
 
         el.gradingModal.dataset.manual = isManual ? '1' : '0';
+        el.gradingModal.dataset.editId = '';
         el.gradingModal.classList.remove('hidden');
         setTimeout(() => el.inputExamName.focus(), 50);
       }
+            function openEditModal(recordId) {
+        const rec = state.history.find((r) => r.id === recordId);
+        if (!rec) return;
+
+        const normalizedCat = rec.timerCategory === '私立' ? '私立二次' : (rec.timerCategory || '共通テスト');
+        populateGradingSelects(normalizedCat);
+        el.gradingModalTitle.textContent = '履歴の編集';
+        el.gradingModalSubtitle.textContent = '入力内容を修正して保存します';
+        el.btnSubmitGrading.textContent = '変更を保存する';
+
+        el.inputTimerCategory.value = normalizedCat;
+
+        const knownUnis = UNIVERSITIES.filter((u) => u !== 'その他(入力)');
+        if (knownUnis.includes(rec.university)) {
+          el.inputUniversity.value = rec.university;
+          el.inputUniversityOther.value = '';
+        } else {
+          el.inputUniversity.value = 'その他(入力)';
+          el.inputUniversityOther.value = rec.university || '';
+        }
+
+        const knownSubs = getSubjectsForCategory(normalizedCat).filter((s) => s !== 'その他(入力)');
+        if (knownSubs.includes(rec.subjectName)) {
+          el.inputSubject.value = rec.subjectName;
+          el.inputSubjectOther.value = '';
+        } else {
+          el.inputSubject.value = 'その他(入力)';
+          el.inputSubjectOther.value = rec.subjectName || '';
+        }
+
+        const knownYears = YEARS.filter((y) => y !== 'その他(入力)');
+        if (knownYears.includes(String(rec.year || ''))) {
+          el.inputYear.value = String(rec.year);
+          el.inputYearOther.value = '';
+        } else {
+          el.inputYear.value = 'その他(入力)';
+          el.inputYearOther.value = rec.year || '';
+        }
+        syncOtherInputs();
+
+        el.inputDurationDisplay.value = formatSeconds(rec.elapsedSeconds || 0);
+        el.inputExamName.value = rec.examName || '';
+        el.inputExamNumber.value = rec.examNumber || '';
+        el.inputScore.value = rec.score ?? '';
+        el.inputMaxScore.value = rec.maxScore ?? 100;
+        el.inputMemo.value = rec.memo || '';
+
+        const lapsToShow = Array.isArray(rec.laps) ? rec.laps : [];
+        if (lapsToShow.length > 0) {
+          el.modalLapsPreview.classList.remove('hidden');
+          el.modalLapsCount.textContent = `${lapsToShow.length}件`;
+          el.modalLapsList.innerHTML = lapsToShow.map((l) => `
+            <div class="flex justify-between">
+              <span>#${l.index} ${escapeHtml(l.label)}</span>
+              <span>区間 ${formatSeconds(l.splitMs / 1000)} / 累計 ${formatSeconds(l.totalMs / 1000)}</span>
+            </div>
+          `).join('');
+        } else {
+          el.modalLapsPreview.classList.add('hidden');
+          el.modalLapsList.innerHTML = '';
+        }
+
+        el.gradingModal.dataset.manual = '1';
+        el.gradingModal.dataset.editId = rec.id;
+        el.gradingModal.classList.remove('hidden');
+        setTimeout(() => el.inputScore.focus(), 50);
+      }
 
       function closeGradingModal() {
+        el.gradingModal.dataset.editId = '';
         el.gradingModal.classList.add('hidden');
       }
 
@@ -1500,16 +1938,45 @@
         const maxScore = parseFloat(el.inputMaxScore.value) || 100;
         const elapsedSeconds = parseDurationString(el.inputDurationDisplay.value);
         const memo = el.inputMemo.value.trim();
+        const timerCategory = el.inputTimerCategory.value || 'カスタム';
         const isManual = el.gradingModal.dataset.manual === '1';
+        const editId = el.gradingModal.dataset.editId || '';
 
         if (isNaN(score)) {
           showToast('点数を入力してください');
           return;
         }
 
-        const timerCategory = isManual
-          ? (university === '共通テスト' ? '共通テスト' : '私立')
-          : (preset.category || 'カスタム');
+        if (editId) {
+          const idx = state.history.findIndex((r) => r.id === editId);
+          if (idx !== -1) {
+            const existing = state.history[idx];
+            const updatedRecord = {
+              ...existing,
+              timerCategory,
+              subjectId: subjectName,
+              subjectName,
+              university,
+              year,
+              examNumber,
+              elapsedSeconds,
+              examName,
+              score,
+              maxScore,
+              memo,
+            };
+            state.history[idx] = updatedRecord;
+            if (state.currentUser && db) {
+              saveRecordToCloud(updatedRecord);
+            } else {
+              saveHistory();
+            }
+            closeGradingModal();
+            renderHistory();
+            showToast('履歴を更新しました！');
+          }
+          return;
+        }
 
         const record = {
           id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -1616,7 +2083,11 @@
         const q = state.searchQuery.trim().toLowerCase();
         const filtered = state.history.filter((r) => {
           if (state.filterCategory !== 'all') {
-            if ((r.timerCategory || '') !== state.filterCategory) return false;
+            if (state.filterCategory === '私立二次') {
+              if (r.timerCategory !== '私立二次' && r.timerCategory !== '私立') return false;
+            } else if ((r.timerCategory || '') !== state.filterCategory) {
+              return false;
+            }
           }
           if (state.filterUniversity !== 'all') {
             if ((r.university || '') !== state.filterUniversity) return false;
@@ -1654,7 +2125,7 @@
                       ${r.timerCategory ? (() => {
                         const catStyle = r.timerCategory === '共通テスト'
                           ? 'bg-sky-50 text-sky-700 border-sky-200'
-                          : r.timerCategory === '私立'
+                          : (r.timerCategory === '私立二次' || r.timerCategory === '私立')
                           ? 'bg-violet-50 text-violet-700 border-violet-200'
                           : r.timerCategory === 'AI演習'
                           ? 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200'
@@ -1695,10 +2166,14 @@
                     </span>
                   </div>
 
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5">
                     <button type="button" data-toggle-detail="${r.id}"
                       class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
                       ${expanded ? '詳細を閉じる ▲' : 'ラップ・詳細 ▼'}
+                    </button>
+                    <button type="button" data-edit-id="${r.id}"
+                      class="px-2.5 py-1 rounded-lg font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors">
+                      編集
                     </button>
                     <button type="button" data-delete-id="${r.id}"
                       class="px-2.5 py-1 rounded-lg font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
@@ -1739,23 +2214,481 @@
         }).join('');
       }
 
-      function switchTab(tab) {
-        state.activeTab = tab;
-        if (tab === 'timer') {
-          el.viewTimer.classList.remove('hidden');
-          el.viewHistory.classList.add('hidden');
-          el.tabTimer.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
-          el.tabHistory.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
-          el.tabTimer.setAttribute('aria-selected', 'true');
-          el.tabHistory.setAttribute('aria-selected', 'false');
+      function loadRankingOptInLocal() {
+        try {
+          const val = localStorage.getItem(RANKING_OPTIN_KEY);
+          if (val === '0') state.rankingOptIn = false;
+          else if (val === '1') state.rankingOptIn = true;
+        } catch (e) {}
+      }
+
+      function saveRankingOptInLocal() {
+        try {
+          localStorage.setItem(RANKING_OPTIN_KEY, state.rankingOptIn ? '1' : '0');
+        } catch (e) {}
+      }
+
+      function renderRankingOptInUI() {
+        const on = state.rankingOptIn;
+        el.btnRankingOptin.setAttribute('aria-checked', on ? 'true' : 'false');
+        el.btnRankingOptin.className = `relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${
+          on ? 'bg-indigo-600' : 'bg-slate-300'
+        }`;
+        el.rankingOptinKnob.className = `pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ${
+          on ? 'translate-x-5' : 'translate-x-0'
+        }`;
+        el.rankingOptinBadge.textContent = on ? 'ON' : 'OFF';
+        el.rankingOptinBadge.className = on
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600';
+        el.rankingOptinDesc.textContent = on
+          ? 'あなたの共通テストの最高記録がランキングに表示されます'
+          : '現在オフです（他の人のランキングには表示されません）';
+      }
+
+      async function toggleRankingOptIn() {
+        state.rankingOptIn = !state.rankingOptIn;
+        saveRankingOptInLocal();
+        renderRankingOptInUI();
+
+        if (state.currentUser && db) {
+          try {
+            await db.collection('accounts').doc(state.currentUser.accountKey).set(
+              { rankingOptIn: state.rankingOptIn },
+              { merge: true }
+            );
+          } catch (e) {
+            showToast('設定のクラウド保存に失敗しました');
+          }
+        }
+        showToast(state.rankingOptIn ? 'ランキング表示を ON にしました' : 'ランキング表示を OFF にしました');
+        loadRankingData();
+      }
+
+      function isKyotsuRecord(r) {
+        return r && (r.timerCategory === '共通テスト' || (!r.timerCategory && r.university === '共通テスト'));
+      }
+
+      function normalizeKyotsuSubject(sub) {
+        if (sub === '英語(R)') return '英語R';
+        if (sub === '英語(L)') return '英語L';
+        return sub || 'その他';
+      }
+
+      async function loadRankingData() {
+        if (state.rankingLoading) return;
+        state.rankingLoading = true;
+        el.btnRefreshRanking.disabled = true;
+
+        const collected = [];
+        try {
+          if (db) {
+            const acctSnap = await db.collection('accounts').get();
+            const promises = [];
+            acctSnap.forEach((doc) => {
+              const data = doc.data() || {};
+              const isSelf = state.currentUser && doc.id === state.currentUser.accountKey;
+              const optedIn = isSelf ? state.rankingOptIn : (data.rankingOptIn !== false);
+              if (!optedIn) return;
+
+              const p = doc.ref.collection('records').get().then((recSnap) => {
+                recSnap.forEach((rDoc) => {
+                  const r = rDoc.data() || {};
+                  if (!isKyotsuRecord(r)) return;
+                  const maxScore = Number(r.maxScore) || 100;
+                  const score = Number(r.score) || 0;
+                  const rate = maxScore > 0 ? (score / maxScore) * 100 : 0;
+                  collected.push({
+                    accountKey: doc.id,
+                    accountName: data.accountName || '(名前なし)',
+                    subjectName: normalizeKyotsuSubject(r.subjectName),
+                    score,
+                    maxScore,
+                    rate,
+                    elapsedSeconds: Number(r.elapsedSeconds) || 0,
+                    year: r.year || '',
+                    examName: r.examName || '',
+                    createdAt: r.createdAt || '',
+                  });
+                });
+              });
+              promises.push(p);
+            });
+            await Promise.all(promises);
+            el.rankingStatusNote.classList.add('hidden');
+            if (!state.currentUser) {
+              el.rankingStatusNote.textContent = 'ログインすると、自分の記録もクラウド上のランキングに参加できます。';
+              el.rankingStatusNote.classList.remove('hidden');
+            }
+          } else {
+            // Offline fallback using local history
+            if (state.rankingOptIn) {
+              state.history.filter(isKyotsuRecord).forEach((r) => {
+                const maxScore = Number(r.maxScore) || 100;
+                const score = Number(r.score) || 0;
+                collected.push({
+                  accountKey: 'local_self',
+                  accountName: state.currentUser ? state.currentUser.accountName : 'あなた（この端末）',
+                  subjectName: normalizeKyotsuSubject(r.subjectName),
+                  score,
+                  maxScore,
+                  rate: maxScore > 0 ? (score / maxScore) * 100 : 0,
+                  elapsedSeconds: Number(r.elapsedSeconds) || 0,
+                  year: r.year || '',
+                  examName: r.examName || '',
+                  createdAt: r.createdAt || '',
+                });
+              });
+            }
+            el.rankingStatusNote.textContent = 'オフラインのため、この端末の記録のみ表示しています。';
+            el.rankingStatusNote.classList.remove('hidden');
+          }
+          state.rankingRecords = collected;
+          renderRanking();
+        } catch (err) {
+          el.rankingStatusNote.textContent = 'ランキングの読み込みに失敗しました。ネットワークやFirestore設定を確認してください。';
+          el.rankingStatusNote.classList.remove('hidden');
+          renderRanking();
+        } finally {
+          state.rankingLoading = false;
+          el.btnRefreshRanking.disabled = false;
+        }
+      }
+
+      function renderRanking() {
+        // Build subject list (default 4 Kyotsu subjects + any others found)
+        const subjectSet = new Set(['国語', '日本史', '英語R', '英語L']);
+        state.rankingRecords.forEach((r) => {
+          if (r.subjectName) subjectSet.add(r.subjectName);
+        });
+        const subjects = [...subjectSet];
+        if (!subjectSet.has(state.rankingSubject)) {
+          state.rankingSubject = subjects[0];
+        }
+
+        el.rankingSubjectTabs.innerHTML = subjects.map((sub) => {
+          const active = state.rankingSubject === sub;
+          return `
+            <button type="button" data-ranking-subject="${escapeHtml(sub)}"
+              class="px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                active
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }">
+              ${escapeHtml(sub)}
+            </button>
+          `;
+        }).join('');
+
+        // Filter by selected subject & pick best score per account
+        const subRecords = state.rankingRecords.filter((r) => r.subjectName === state.rankingSubject);
+        const bestByAccount = new Map();
+        subRecords.forEach((r) => {
+          const prev = bestByAccount.get(r.accountKey);
+          if (!prev) {
+            bestByAccount.set(r.accountKey, { ...r, attempts: 1 });
+          } else {
+            const attempts = prev.attempts + 1;
+            const isBetter =
+              r.rate > prev.rate ||
+              (r.rate === prev.rate && r.score > prev.score) ||
+              (r.rate === prev.rate && r.score === prev.score && r.elapsedSeconds < prev.elapsedSeconds);
+            bestByAccount.set(r.accountKey, isBetter ? { ...r, attempts } : { ...prev, attempts });
+          }
+        });
+
+        const ranked = [...bestByAccount.values()].sort((a, b) => {
+          if (b.rate !== a.rate) return b.rate - a.rate;
+          if (b.score !== a.score) return b.score - a.score;
+          return a.elapsedSeconds - b.elapsedSeconds;
+        });
+
+        // My rank banner
+        const selfKey = state.currentUser ? state.currentUser.accountKey : 'local_self';
+        const myIdx = ranked.findIndex((item) => item.accountKey === selfKey);
+        if (state.rankingOptIn && myIdx !== -1) {
+          const mine = ranked[myIdx];
+          el.myRankSubject.textContent = state.rankingSubject;
+          el.myRankPos.textContent = `${myIdx + 1}位`;
+          el.myRankTotal.textContent = `/ ${ranked.length}人中`;
+          el.myRankScore.textContent = `${mine.score} / ${mine.maxScore}点`;
+          el.myRankRate.textContent = `得点率 ${Math.round(mine.rate)}%`;
+          el.myRankBanner.classList.remove('hidden');
         } else {
-          el.viewTimer.classList.add('hidden');
-          el.viewHistory.classList.remove('hidden');
-          el.tabHistory.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5';
-          el.tabTimer.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
-          el.tabHistory.setAttribute('aria-selected', 'true');
-          el.tabTimer.setAttribute('aria-selected', 'false');
+          el.myRankBanner.classList.add('hidden');
+        }
+
+        if (ranked.length === 0) {
+          el.rankingEmpty.classList.remove('hidden');
+          el.rankingList.innerHTML = '';
+          return;
+        }
+        el.rankingEmpty.classList.add('hidden');
+
+        el.rankingList.innerHTML = ranked.map((item, idx) => {
+          const rank = idx + 1;
+          const isSelf = item.accountKey === selfKey;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}`;
+          const rankBadgeCls = rank === 1
+            ? 'bg-amber-100 text-amber-800 border-amber-300 text-base'
+            : rank === 2
+            ? 'bg-slate-200 text-slate-700 border-slate-300 text-base'
+            : rank === 3
+            ? 'bg-orange-100 text-orange-800 border-orange-300 text-base'
+            : 'bg-slate-100 text-slate-600 border-slate-200 text-xs';
+
+          return `
+            <div class="bg-white rounded-2xl border p-4 shadow-sm flex items-center justify-between gap-3 ${
+              isSelf ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-200'
+            }">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl border font-extrabold flex items-center justify-center shrink-0 tabular-nums ${rankBadgeCls}">
+                  ${medal}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(item.accountName)}</span>
+                    ${isSelf ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">あなた</span>' : ''}
+                    ${item.year ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(item.year)}年</span>` : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums">
+                    <span class="truncate max-w-[200px]">${escapeHtml(item.examName)}</span>
+                    <span>⏱ ${formatSeconds(item.elapsedSeconds)}</span>
+                    <span>全${item.attempts}回</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-right shrink-0 tabular-nums">
+                <div class="text-lg sm:text-xl font-extrabold text-slate-900">
+                  ${item.score}<span class="text-xs font-semibold text-slate-400"> / ${item.maxScore}点</span>
+                </div>
+                <div class="text-xs font-bold ${
+                  item.rate >= 80 ? 'text-emerald-600' : item.rate >= 60 ? 'text-indigo-600' : 'text-amber-600'
+                }">
+                  ${Math.round(item.rate)}%
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+            // ToDo helpers
+      function loadTodosLocal() {
+        try {
+          const raw = localStorage.getItem(TODOS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.todos = parsed;
+          }
+        } catch (e) {}
+      }
+
+      function saveTodosLocal() {
+        try {
+          localStorage.setItem(TODOS_STORAGE_KEY, JSON.stringify(state.todos));
+        } catch (e) {}
+      }
+
+      function resetTodoForm() {
+        state.editingTodoId = '';
+        el.todoFormTitle.textContent = '📝 勉強のToDoを追加';
+        el.btnTodoSubmit.textContent = 'ToDoに追加する';
+        el.btnTodoCancelEdit.classList.add('hidden');
+        el.todoInputTitle.value = '';
+        el.todoInputSubject.value = '国語';
+        el.todoInputPriority.value = 'medium';
+        el.todoInputDue.value = '';
+      }
+
+      function startEditTodo(todoId) {
+        const t = state.todos.find((item) => item.id === todoId);
+        if (!t) return;
+        state.editingTodoId = t.id;
+        el.todoFormTitle.textContent = '✏️ ToDoを編集';
+        el.btnTodoSubmit.textContent = '変更を保存する';
+        el.btnTodoCancelEdit.classList.remove('hidden');
+        el.todoInputTitle.value = t.title || '';
+        el.todoInputSubject.value = t.subject || 'その他';
+        el.todoInputPriority.value = t.priority || 'medium';
+        el.todoInputDue.value = t.dueDate || '';
+        el.todoInputTitle.focus();
+      }
+
+      function handleTodoSubmit(e) {
+        e.preventDefault();
+        const title = el.todoInputTitle.value.trim();
+        if (!title) return;
+        const subject = el.todoInputSubject.value || 'その他';
+        const priority = el.todoInputPriority.value || 'medium';
+        const dueDate = el.todoInputDue.value || '';
+
+        if (state.editingTodoId) {
+          const idx = state.todos.findIndex((t) => t.id === state.editingTodoId);
+          if (idx !== -1) {
+            const updated = {
+              ...state.todos[idx],
+              title,
+              subject,
+              priority,
+              dueDate,
+            };
+            state.todos[idx] = updated;
+            if (state.currentUser && db) saveTodoToCloud(updated);
+            else saveTodosLocal();
+            showToast('ToDoを更新しました');
+          }
+          resetTodoForm();
+          renderTodos();
+          return;
+        }
+
+        const newTodo = {
+          id: `todo_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          title,
+          subject,
+          priority,
+          dueDate,
+          done: false,
+          createdAt: new Date().toISOString(),
+        };
+        state.todos.unshift(newTodo);
+        if (state.currentUser && db) saveTodoToCloud(newTodo);
+        else saveTodosLocal();
+        resetTodoForm();
+        renderTodos();
+        showToast('ToDoを追加しました');
+      }
+
+      function renderTodos() {
+        const total = state.todos.length;
+        const doneCount = state.todos.filter((t) => t.done).length;
+        const activeCount = total - doneCount;
+        const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+        el.todoBadge.textContent = activeCount;
+        el.todoProgressText.textContent = `${doneCount} / ${total}件完了`;
+        el.todoProgressPct.textContent = `${pct}%`;
+        el.todoProgressBar.style.width = `${pct}%`;
+        el.btnClearDoneTodos.classList.toggle('hidden', doneCount === 0);
+
+        el.todoFilterTabs.querySelectorAll('[data-todo-filter]').forEach((btn) => {
+          const isAct = btn.dataset.todoFilter === state.todoFilter;
+          btn.className = isAct
+            ? 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white transition-colors'
+            : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors';
+        });
+
+        const filtered = state.todos.filter((t) => {
+          if (state.todoFilter === 'active') return !t.done;
+          if (state.todoFilter === 'done') return t.done;
+          return true;
+        });
+
+        const priorityOrder = { high: 0, medium: 1, low: 2 };
+        const sorted = [...filtered].sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          const pa = priorityOrder[a.priority] ?? 1;
+          const pb = priorityOrder[b.priority] ?? 1;
+          if (pa !== pb) return pa - pb;
+          return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+        });
+
+        if (sorted.length === 0) {
+          el.todoEmpty.classList.remove('hidden');
+          el.todoList.innerHTML = '';
+          return;
+        }
+        el.todoEmpty.classList.add('hidden');
+
+        const todayStr = new Date().toISOString().slice(0, 10);
+        el.todoList.innerHTML = sorted.map((t) => {
+          const prioBadge = t.priority === 'high'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">優先: 高</span>'
+            : t.priority === 'low'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">優先: 低</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">優先: 中</span>';
+
+          const isOverdue = !t.done && t.dueDate && t.dueDate < todayStr;
+          const dueBadge = t.dueDate
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums border ${
+                isOverdue
+                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                  : 'bg-slate-50 text-slate-600 border-slate-200'
+              }">📅 ${escapeHtml(t.dueDate)}${isOverdue ? ' (期限超過)' : ''}</span>`
+            : '';
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm flex items-start justify-between gap-3 ${
+              t.done ? 'opacity-70 bg-slate-50/70' : ''
+            }">
+              <div class="flex items-start gap-3 min-w-0 flex-1">
+                <button type="button" data-toggle-todo="${escapeHtml(t.id)}" aria-label="完了切替"
+                  class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                    t.done
+                      ? 'bg-indigo-600 border-indigo-600 text-white'
+                      : 'border-slate-300 bg-white hover:border-indigo-500'
+                  }">
+                  ${t.done ? '<span class="text-xs font-bold">✓</span>' : ''}
+                </button>
+                <div class="min-w-0 flex-1">
+                  <div class="text-sm font-bold break-words ${t.done ? 'line-through text-slate-400' : 'text-slate-900'}">
+                    ${escapeHtml(t.title)}
+                  </div>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(t.subject || 'その他')}</span>
+                    ${prioBadge}
+                    ${dueBadge}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-edit-todo="${escapeHtml(t.id)}"
+                  class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors">
+                  編集
+                </button>
+                <button type="button" data-delete-todo="${escapeHtml(t.id)}"
+                  class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+                  削除
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function switchTab(tab) {
+        if (!state.currentUser) {
+          updateAuthGate();
+          return;
+        }
+        state.activeTab = tab;
+        const activeCls = 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1';
+        const inactiveCls = 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1';
+
+        el.viewTimer.classList.toggle('hidden', tab !== 'timer');
+        el.viewHistory.classList.toggle('hidden', tab !== 'history');
+        el.viewTodo.classList.toggle('hidden', tab !== 'todo');
+        el.viewRanking.classList.toggle('hidden', tab !== 'ranking');
+
+        el.tabTimer.className = tab === 'timer' ? activeCls : inactiveCls;
+        el.tabHistory.className = tab === 'history' ? activeCls : inactiveCls;
+        el.tabTodo.className = tab === 'todo' ? activeCls : inactiveCls;
+        el.tabRanking.className = tab === 'ranking' ? activeCls : inactiveCls;
+
+        el.tabTimer.setAttribute('aria-selected', tab === 'timer' ? 'true' : 'false');
+        el.tabHistory.setAttribute('aria-selected', tab === 'history' ? 'true' : 'false');
+        el.tabTodo.setAttribute('aria-selected', tab === 'todo' ? 'true' : 'false');
+        el.tabRanking.setAttribute('aria-selected', tab === 'ranking' ? 'true' : 'false');
+
+        if (tab === 'history') {
           renderHistory();
+        } else if (tab === 'todo') {
+          renderTodos();
+        } else if (tab === 'ranking') {
+          renderRankingOptInUI();
+          loadRankingData();
         }
       }
 
@@ -1788,6 +2721,74 @@
       // Event Listeners
       el.tabTimer.addEventListener('click', () => switchTab('timer'));
       el.tabHistory.addEventListener('click', () => switchTab('history'));
+      el.tabTodo.addEventListener('click', () => switchTab('todo'));
+      el.tabRanking.addEventListener('click', () => switchTab('ranking'));
+
+      el.todoForm.addEventListener('submit', handleTodoSubmit);
+      el.btnTodoCancelEdit.addEventListener('click', resetTodoForm);
+      el.todoFilterTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-todo-filter]');
+        if (!btn) return;
+        state.todoFilter = btn.dataset.todoFilter;
+        renderTodos();
+      });
+      el.btnClearDoneTodos.addEventListener('click', () => {
+        const doneList = state.todos.filter((t) => t.done);
+        if (doneList.length === 0) return;
+        openConfirm(
+          '完了済みのToDoを削除しますか？',
+          `${doneList.length}件の完了済みToDoを削除します。`,
+          () => {
+            state.todos = state.todos.filter((t) => !t.done);
+            if (state.currentUser && db) {
+              doneList.forEach((t) => deleteTodoFromCloud(t.id));
+            } else {
+              saveTodosLocal();
+            }
+            renderTodos();
+            showToast('完了済みのToDoを削除しました');
+          }
+        );
+      });
+      el.todoList.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-todo]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.toggleTodo;
+          const idx = state.todos.findIndex((t) => t.id === id);
+          if (idx !== -1) {
+            const updated = { ...state.todos[idx], done: !state.todos[idx].done };
+            state.todos[idx] = updated;
+            if (state.currentUser && db) saveTodoToCloud(updated);
+            else saveTodosLocal();
+            renderTodos();
+          }
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-todo]');
+        if (editBtn) {
+          startEditTodo(editBtn.dataset.editTodo);
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-todo]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteTodo;
+          state.todos = state.todos.filter((t) => t.id !== id);
+          if (state.editingTodoId === id) resetTodoForm();
+          if (state.currentUser && db) deleteTodoFromCloud(id);
+          else saveTodosLocal();
+          renderTodos();
+          showToast('ToDoを削除しました');
+        }
+      });
+
+      el.btnRankingOptin.addEventListener('click', toggleRankingOptIn);
+      el.btnRefreshRanking.addEventListener('click', loadRankingData);
+      el.rankingSubjectTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-ranking-subject]');
+        if (!btn) return;
+        state.rankingSubject = btn.dataset.rankingSubject;
+        renderRanking();
+      });
 
       el.modeKyotsu.addEventListener('click', () => switchTimerMode('kyotsu'));
       el.modeShiritsu.addEventListener('click', () => switchTimerMode('shiritsu'));
@@ -1862,6 +2863,11 @@
       el.gradingModal.addEventListener('click', (e) => {
         if (e.target === el.gradingModal) closeGradingModal();
       });
+      el.inputTimerCategory.addEventListener('change', () => {
+        const curSub = el.inputSubject.value;
+        populateSubjectOptions(el.inputTimerCategory.value, curSub);
+        syncOtherInputs();
+      });
       el.inputUniversity.addEventListener('change', syncOtherInputs);
       el.inputYear.addEventListener('change', syncOtherInputs);
       el.inputSubject.addEventListener('change', () => {
@@ -1900,6 +2906,11 @@
       });
 
       el.historyList.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) {
+          openEditModal(editBtn.dataset.editId);
+          return;
+        }
         const toggleBtn = e.target.closest('[data-toggle-detail]');
         if (toggleBtn) {
           const id = toggleBtn.dataset.toggleDetail;
@@ -1953,20 +2964,22 @@
           openAuthModal();
         }
       });
-      el.btnCloseAuth.addEventListener('click', closeAuthModal);
-      el.authModal.addEventListener('click', (e) => {
-        if (e.target === el.authModal) closeAuthModal();
-      });
-      el.authModeLogin.addEventListener('click', () => setAuthMode('login'));
-      el.authModeSignup.addEventListener('click', () => setAuthMode('signup'));
+
+      el.authModeLogin.addEventListener('click', () => { clearAuthPinHighlight(); setAuthMode('login'); });
+      el.authModeSignup.addEventListener('click', () => { clearAuthPinHighlight(); setAuthMode('signup'); });
+      el.inputAuthPin.addEventListener('input', clearAuthPinHighlight);
       el.authForm.addEventListener('submit', handleAuthSubmit);
 
       // Initialize
+      loadRankingOptInLocal();
+      renderRankingOptInUI();
       switchTimerMode('kyotsu');
       loadHistory();
+      loadTodosLocal();
       renderAccountUI();
       renderAllTimer();
       renderHistory();
+      renderTodos();
       restoreSession();
     })();
   </script>
