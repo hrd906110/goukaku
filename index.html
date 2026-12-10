@@ -2748,18 +2748,7 @@
           (sub) => `<option value="${sub}">${sub}</option>`
         ).join('');
         if (preferredValue && list.includes(preferredValue)) {
-          el.inputSubject.value = preferredValue;
-          el.inputSubjectOther.value = '';
-        } else if (preferredValue && preferredValue !== 'その他(入力)') {
-          el.inputSubject.value = 'その他(入力)';
-          el.inputSubjectOther.value = preferredValue;
-        } else {
-          el.inputSubject.value = list[0];
-          el.inputSubjectOther.value = '';
-        }
-        syncOtherInputs();
-      }
-                el.inputSubject.value = preferredValue;
+                    el.inputSubject.value = preferredValue;
         }
       }
 
@@ -3179,11 +3168,11 @@
                         return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${catStyle}">${escapeHtml(r.timerCategory)}</span>`;
                       })() : ''}
                       ${r.university ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(r.university)}</span>` : ''}
-                      ${r.year ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(r.year)}年</span>` : ''}
+                      ${r.year ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(r.year)}年</span>` : ''}
                       <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                         ${escapeHtml(r.subjectName)}
                       </span>
-                      ${r.examNumber ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
+                      ${r.examNumber ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
                       ${r.needsReview ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">🔁 要復習</span>' : ''}
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums">前回から${daysAgoText}</span>
                       ${prevDiffHtml}
