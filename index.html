@@ -35,8 +35,8 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- ==================== MAINTENANCE SCREEN ==================== -->
-  <div id="maintenance-screen" class="hidden fixed inset-0 z-[100] bg-slate-50 flex items-center justify-center p-6">
-    <div id="maintenance-box" class="text-center space-y-3 select-none">
+  <div id="maintenance-screen" class="hidden fixed inset-0 z-[100] bg-slate-50 flex items-center justify-center p-6 touch-manipulation select-none">
+    <div id="maintenance-box" class="text-center space-y-3 select-none p-8 cursor-pointer">
       <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm animate-pulse-soft">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <circle cx="12" cy="13" r="8"></circle>
@@ -45,6 +45,21 @@
         </svg>
       </div>
       <p class="text-2xl font-extrabold text-slate-900 tracking-tight">更新中</p>
+    </div>
+  </div>
+
+  <!-- ==================== KYOTSU COUNTDOWN SPLASH (4s) ==================== -->
+  <div id="kyotsu-countdown-splash" class="hidden fixed inset-0 z-[95] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-6 transition-opacity duration-300 cursor-pointer touch-manipulation">
+    <div class="bg-white rounded-3xl shadow-2xl border border-indigo-100 max-w-sm w-full p-7 text-center space-y-3 select-none">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+        <span>📅</span>
+        <span>2027年度 大学入学共通テスト</span>
+      </div>
+      <div id="kyotsu-countdown-main" class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight tabular-nums py-1">
+        あと <span class="text-indigo-600">--</span> 日
+      </div>
+      <p id="kyotsu-countdown-sub" class="text-xs font-medium text-slate-500">2027年1月16日(土) 本番まで</p>
+      <p class="text-[11px] text-slate-400 pt-1">画面タップで閉じる（4秒後に自動で閉じます）</p>
     </div>
   </div>
 
@@ -102,6 +117,11 @@
             class="w-full px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors flex items-center gap-2">
             <span>👥</span>
             <span>勉強グループ</span>
+          </button>
+          <button id="tab-event" type="button" role="tab" aria-selected="false"
+            class="w-full px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors flex items-center justify-between">
+            <span class="flex items-center gap-2"><span>🎄</span><span>イベント</span></span>
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-700 font-bold">限定</span>
           </button>
         </div>
       </div>
@@ -398,6 +418,16 @@
 
       <!-- Filter & Actions -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+          <button id="btn-history-all" type="button"
+            class="py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all">
+            すべての履歴
+          </button>
+          <button id="btn-history-review-only" type="button"
+            class="py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+            🔁 要復習のみ (<span id="review-only-count">0</span>)
+          </button>
+        </div>
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="relative flex-1">
             <input id="history-search" type="text" placeholder="大学名・科目・過去問名・番号で検索"
@@ -763,6 +793,27 @@
           </div>
         </div>
 
+        <!-- Weekly Group Ranking -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">🏆 今週のグループ内ランキング</h3>
+              <p class="text-[11px] text-slate-500">今週（月曜〜）の演習時間と演習回数を集計</p>
+            </div>
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-lg">
+              <button id="btn-group-weekly-time" type="button"
+                class="px-2.5 py-1 rounded-md text-xs font-bold bg-white text-indigo-700 shadow-sm transition-all">
+                演習時間
+              </button>
+              <button id="btn-group-weekly-count" type="button"
+                class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">
+                演習回数
+              </button>
+            </div>
+          </div>
+          <div id="group-weekly-ranking-list" class="space-y-2"></div>
+        </div>
+
         <!-- Group Records Filter -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
           <div class="relative">
@@ -799,6 +850,91 @@
         <div id="group-records-list" class="space-y-3">
           <!-- Group member records rendered by JS -->
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== EVENT VIEW (CHRISTMAS TREE) ==================== -->
+    <section id="view-event" class="hidden space-y-4">
+      <div class="bg-gradient-to-br from-rose-600 via-red-600 to-emerald-700 text-white rounded-3xl p-5 shadow-md space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold mb-1">
+              <span>❄️</span>
+              <span>冬限定イベント</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">🎄 クリスマスツリーを飾ろう！</h2>
+            <p class="text-xs text-rose-100 mt-0.5">過去問を1問解くごとに飾りが1個増えます！5個ごとに勉強の名言が解放されます</p>
+          </div>
+          <div class="bg-white/15 backdrop-blur-xs rounded-2xl px-4 py-2 text-center shrink-0">
+            <div class="text-[10px] font-bold text-rose-100">現在の飾り</div>
+            <div id="event-ornament-count" class="text-2xl font-extrabold tabular-nums">0個</div>
+          </div>
+        </div>
+
+        <div class="bg-white/15 rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="event-next-quote-label">次の名言解放まで あと 5個</span>
+            <span id="event-progress-fraction" class="tabular-nums">0 / 5</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-black/20 overflow-hidden">
+            <div id="event-progress-bar" class="h-full bg-amber-300 transition-all duration-500 rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Christmas Tree Canvas / SVG -->
+      <div class="bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 rounded-3xl border border-slate-800 p-5 shadow-lg flex flex-col items-center space-y-3">
+        <div class="w-full max-w-xs sm:max-w-sm">
+          <svg id="christmas-tree-svg" viewBox="0 0 320 380" class="w-full h-auto drop-shadow-lg">
+            <defs>
+              <radialGradient id="star-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fde047" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <!-- Snow stars in night sky -->
+            <circle cx="38" cy="44" r="2" fill="#e2e8f0" opacity="0.6" />
+            <circle cx="280" cy="58" r="2.5" fill="#e2e8f0" opacity="0.7" />
+            <circle cx="65" cy="110" r="1.5" fill="#cbd5e1" opacity="0.5" />
+            <circle cx="265" cy="135" r="2" fill="#cbd5e1" opacity="0.6" />
+            <circle cx="42" cy="220" r="2" fill="#e2e8f0" opacity="0.5" />
+            <circle cx="285" cy="245" r="1.8" fill="#e2e8f0" opacity="0.6" />
+
+            <!-- Ground snow -->
+            <ellipse cx="160" cy="355" rx="130" ry="18" fill="#f8fafc" opacity="0.92" />
+
+            <!-- Trunk -->
+            <rect x="140" y="300" width="40" height="52" rx="6" fill="#78350f" />
+
+            <!-- Tree layers -->
+            <polygon points="160,145 55,310 265,310" fill="#15803d" />
+            <polygon points="160,95 72,240 248,240" fill="#16a34a" />
+            <polygon points="160,48 92,165 228,165" fill="#22c55e" />
+
+            <!-- Top Star -->
+            <circle id="tree-star-glow" cx="160" cy="40" r="28" fill="url(#star-glow)" class="hidden" />
+            <polygon id="tree-top-star" points="160,20 166,33 180,35 170,45 172,58 160,52 148,58 150,45 140,35 154,33"
+              fill="#94a3b8" stroke="#fef08a" stroke-width="1.2" />
+
+            <!-- Ornaments layer -->
+            <g id="tree-ornaments-layer"></g>
+          </svg>
+        </div>
+        <p id="event-tree-caption" class="text-xs text-slate-300 font-medium text-center">
+          まだ飾りがありません。タイマーで過去問を1問解いて飾りを付けよう！
+        </p>
+      </div>
+
+      <!-- Unlocked Study Quotes -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">📜 勉強の名言コレクション</h3>
+            <p class="text-[11px] text-slate-500">飾りが5個増えるごとに新しい名言が解放されます</p>
+          </div>
+          <span id="event-quotes-unlocked-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 tabular-nums">0個解放</span>
+        </div>
+        <div id="event-quotes-list" class="space-y-2.5"></div>
       </div>
     </section>
   </main>
@@ -896,9 +1032,14 @@
           <span class="text-xs text-slate-500">登録日: <span id="admin-sel-acct-created">-</span></span>
         </div>
       </div>
-      <button id="admin-btn-selected-clear" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
-        絞り込み解除
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-admin-toggle-premium" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white hover:bg-amber-600 transition-colors">
+          👑 プレミアムをONにする
+        </button>
+        <button id="admin-btn-selected-clear" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+          絞り込み解除
+        </button>
+      </div>
     </section>
 
     <!-- Filters -->
@@ -1014,6 +1155,20 @@
             class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
+        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-50 to-amber-50 border border-indigo-200">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <span>📷 マークシート自動採点（AI）</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-100 text-amber-800">👑 プレミアム</span>
+            </div>
+            <div class="text-[11px] text-slate-500">写真から0〜9を読み取り自動採点します（最大60問）</div>
+          </div>
+          <button id="btn-open-marksheet-ai" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shrink-0 shadow-xs transition-colors">
+            読み取る
+          </button>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="input-score" class="block text-xs font-bold text-slate-700 mb-1">
@@ -1042,6 +1197,14 @@
           <textarea id="input-memo" rows="2" placeholder="時間配分の反省、間違えた分野など"
             class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
         </div>
+
+        <label for="input-needs-review" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-amber-200 bg-amber-50/70 cursor-pointer select-none">
+          <div>
+            <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5"><span>🔁 要復習（解き直しリストに追加）</span><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-200 text-amber-900">👑 プレミアム</span></div>
+            <div class="text-[11px] text-amber-700">ONにすると「要復習のみ」タブにストックされ、ワンタップで再挑戦できます</div>
+          </div>
+          <input id="input-needs-review" type="checkbox" class="w-5 h-5 rounded text-amber-600 focus:ring-amber-500 border-amber-300 shrink-0" />
+        </label>
 
         <div class="flex gap-2.5 pt-2">
           <button id="btn-cancel-grading" type="button"
@@ -1085,7 +1248,7 @@
         </div>
         <button id="btn-close-admin-edit" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
       </div>
-      <form id="admin-edit-form" class="p-5 space-y-3 overflow-y-auto">
+            <form id="admin-edit-form" class="p-5 space-y-3 overflow-y-auto">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">種類</label>
@@ -1149,6 +1312,105 @@
 
 
 
+  <!-- ==================== PREMIUM MODAL ==================== -->
+  <div id="premium-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-amber-200 overflow-hidden">
+      <div class="px-6 py-5 bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white text-center space-y-1.5">
+        <div class="text-3xl">👑</div>
+        <h3 class="text-lg font-extrabold tracking-tight">こちらはプレミアム機能です。</h3>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="bg-amber-50/70 rounded-2xl border border-amber-200 p-4 space-y-2.5">
+          <div class="text-xs font-extrabold text-amber-900">プレミアム機能の特典</div>
+          <ul class="space-y-2 text-sm font-bold text-slate-800">
+            <li class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-amber-200 text-amber-900 flex items-center justify-center text-xs shrink-0">✓</span>
+              <span>マークシート自動採点機能</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-amber-200 text-amber-900 flex items-center justify-center text-xs shrink-0">✓</span>
+              <span>過去問復習識別機能</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-center space-y-1">
+          <div class="text-xs font-bold text-slate-500 line-through">価格 買い切り500円</div>
+          <div class="text-xl font-extrabold text-rose-600">期間限定300円！</div>
+        </div>
+
+        <button id="btn-close-premium" type="button"
+          class="w-full py-3 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition-colors">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MARKSHEET AI MODAL ==================== -->
+  <div id="marksheet-ai-modal" class="hidden fixed inset-0 z-[75] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">📷 マークシート自動採点（AI）</h3>
+          <p class="text-xs text-slate-500">写真から0〜9を読み取り自動採点（最大60問）</p>
+        </div>
+        <button id="btn-close-marksheet-ai" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+          <label for="input-ms-gemini-key" class="block text-xs font-bold text-slate-700">Gemini APIキー（端末内に保存）</label>
+          <div class="flex gap-2">
+            <input id="input-ms-gemini-key" type="password" placeholder="AQ.... または AIza..."
+              class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btn-ms-save-key" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 shrink-0">
+              保存
+            </button>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer shadow-sm transition-colors">
+          <span>📷 カメラで撮る / 写真を選ぶ</span>
+          <input id="input-ms-file" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+
+        <div id="ms-loading" class="hidden py-5 text-center space-y-2">
+          <div class="w-8 h-8 mx-auto rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin"></div>
+          <p class="text-xs font-bold text-indigo-700">AIがマーク位置（0〜9）を解析中...</p>
+        </div>
+
+        <div id="ms-error-box" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold break-words"></div>
+
+        <div id="ms-result-section" class="hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="ms-result-note" class="text-xs font-bold text-slate-700">読み取り結果</span>
+            <span id="ms-score-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 tabular-nums">0 / 0問正解</span>
+          </div>
+          <div id="ms-answers-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-0.5"></div>
+
+          <div class="pt-2 border-t border-slate-100 space-y-2">
+            <label for="input-ms-correct" class="block text-xs font-bold text-slate-700">模範解答（最大60桁・空白OK）</label>
+            <div class="flex gap-2">
+              <input id="input-ms-correct" type="text" maxlength="120" placeholder="例: 2508319476..."
+                class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 font-mono tracking-widest tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="btn-ms-grade" type="button"
+                class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shrink-0">
+                採点する
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-ms-apply-score" type="button"
+            class="hidden w-full py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">
+            この結果を点数欄に反映する
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
     <div id="toast-inner" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg"></div>
@@ -1162,6 +1424,7 @@
       const RANKING_OPTIN_KEY = 'kakomon_timer_ranking_optin_v1';
       const GROUP_OPTIN_KEY = 'kakomon_timer_group_optin_v1';
       const TODOS_STORAGE_KEY = 'kakomon_timer_todos_v1';
+      const MS_GEMINI_KEY_STORAGE = 'kakomon_marksheet_gemini_key_v1';
 
       const FIREBASE_CONFIG = {
         apiKey: "AIzaSyANz9y9V4bF-Fb81Pyvp9DUSbKKpWKHmQA",
@@ -1198,7 +1461,7 @@
         { id: 'kyotsu_koukyou_seikei', name: '公共・政経', minutes: 60, defaultMax: 100 },
         { id: 'kyotsu_koukyou_rinri', name: '公共・倫理', minutes: 60, defaultMax: 100 },
         { id: 'kyotsu_rika_kiso', name: '理科基礎', minutes: 60, defaultMax: 100 },
-                { id: 'kyotsu_butsuri', name: '物理', minutes: 60, defaultMax: 100 },
+        { id: 'kyotsu_butsuri', name: '物理', minutes: 60, defaultMax: 100 },
         { id: 'kyotsu_kagaku', name: '化学', minutes: 60, defaultMax: 100 },
         { id: 'kyotsu_seibutsu', name: '生物', minutes: 60, defaultMax: 100 },
         { id: 'kyotsu_chigaku', name: '地学', minutes: 60, defaultMax: 100 },
@@ -1270,6 +1533,8 @@
         laps: [], // { index, label, splitMs, totalMs }
         history: [], // { id, createdAt, subjectId, subjectName, targetSeconds, elapsedSeconds, examName, score, maxScore, laps, memo }
         filterCategory: 'all',
+        filterReviewOnly: false,
+        groupWeeklySort: 'time',
         filterUniversity: 'all',
         filterSubject: 'all',
         searchQuery: '',
@@ -1297,6 +1562,7 @@
         expandedGroupRecordIds: new Set(),
         groupLoading: false,
         isAdmin: false,
+        isPremium: false,
         siteMaintenance: false,
         adminAccounts: [],
         adminAllRecords: [],
@@ -1333,11 +1599,23 @@
         tabTodo: document.getElementById('tab-todo'),
         tabRanking: document.getElementById('tab-ranking'),
         tabGroup: document.getElementById('tab-group'),
+        tabEvent: document.getElementById('tab-event'),
         viewTimer: document.getElementById('view-timer'),
         viewHistory: document.getElementById('view-history'),
         viewTodo: document.getElementById('view-todo'),
         viewRanking: document.getElementById('view-ranking'),
         viewGroup: document.getElementById('view-group'),
+        viewEvent: document.getElementById('view-event'),
+        eventOrnamentCount: document.getElementById('event-ornament-count'),
+        eventNextQuoteLabel: document.getElementById('event-next-quote-label'),
+        eventProgressFraction: document.getElementById('event-progress-fraction'),
+        eventProgressBar: document.getElementById('event-progress-bar'),
+        treeOrnamentsLayer: document.getElementById('tree-ornaments-layer'),
+        treeTopStar: document.getElementById('tree-top-star'),
+        treeStarGlow: document.getElementById('tree-star-glow'),
+        eventTreeCaption: document.getElementById('event-tree-caption'),
+        eventQuotesUnlockedBadge: document.getElementById('event-quotes-unlocked-badge'),
+        eventQuotesList: document.getElementById('event-quotes-list'),
 
         btnToggleGroupForm: document.getElementById('btn-toggle-group-form'),
         btnGroupOptin: document.getElementById('btn-group-optin'),
@@ -1465,6 +1743,33 @@
         gradingModalTitle: document.getElementById('grading-modal-title'),
         gradingModalSubtitle: document.getElementById('grading-modal-subtitle'),
         gradingForm: document.getElementById('grading-form'),
+        inputNeedsReview: document.getElementById('input-needs-review'),
+        btnHistoryAll: document.getElementById('btn-history-all'),
+        btnHistoryReviewOnly: document.getElementById('btn-history-review-only'),
+        reviewOnlyCount: document.getElementById('review-only-count'),
+        kyotsuSplash: document.getElementById('kyotsu-countdown-splash'),
+        kyotsuMain: document.getElementById('kyotsu-countdown-main'),
+        kyotsuSub: document.getElementById('kyotsu-countdown-sub'),
+        btnGroupWeeklyTime: document.getElementById('btn-group-weekly-time'),
+        btnGroupWeeklyCount: document.getElementById('btn-group-weekly-count'),
+        groupWeeklyRankingList: document.getElementById('group-weekly-ranking-list'),
+        premiumModal: document.getElementById('premium-modal'),
+        btnClosePremium: document.getElementById('btn-close-premium'),
+        btnOpenMarksheetAi: document.getElementById('btn-open-marksheet-ai'),
+        marksheetAiModal: document.getElementById('marksheet-ai-modal'),
+        btnCloseMarksheetAi: document.getElementById('btn-close-marksheet-ai'),
+        inputMsGeminiKey: document.getElementById('input-ms-gemini-key'),
+        btnMsSaveKey: document.getElementById('btn-ms-save-key'),
+        inputMsFile: document.getElementById('input-ms-file'),
+        msLoading: document.getElementById('ms-loading'),
+        msErrorBox: document.getElementById('ms-error-box'),
+        msResultSection: document.getElementById('ms-result-section'),
+        msResultNote: document.getElementById('ms-result-note'),
+        msScoreBadge: document.getElementById('ms-score-badge'),
+        msAnswersGrid: document.getElementById('ms-answers-grid'),
+        inputMsCorrect: document.getElementById('input-ms-correct'),
+        btnMsGrade: document.getElementById('btn-ms-grade'),
+        btnMsApplyScore: document.getElementById('btn-ms-apply-score'),
         btnSubmitGrading: document.getElementById('btn-submit-grading'),
         inputTimerCategory: document.getElementById('input-timer-category'),
         btnCloseGrading: document.getElementById('btn-close-grading'),
@@ -1781,6 +2086,7 @@
         try {
           if (state.authMode === 'login' && accountName === '管理者' && pin === '2324') {
             state.isAdmin = true;
+            state.isPremium = true;
             state.currentUser = { accountName: '管理者', accountKey: '__admin__' };
             try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ isAdmin: true, accountName: '管理者', accountKey: '__admin__' })); } catch (err) {}
             renderAccountUI();
@@ -1804,6 +2110,7 @@
               accountName,
               pinHash,
               rankingOptIn: state.rankingOptIn,
+              isPremium: false,
               createdAt: new Date().toISOString(),
             });
             // Migrate existing local history to cloud
@@ -1815,11 +2122,13 @@
               });
               await batch.commit();
             }
+            state.isPremium = false;
             state.currentUser = { accountName, accountKey };
             try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ accountName, accountKey, pinHash })); } catch (err) {}
             renderAccountUI();
             startCloudSync(accountKey);
             closeAuthModal();
+            showKyotsuCountdownSplash();
             showToast(`「${accountName}」を作成して同期しました！`);
           } else {
             if (!snap.exists) {
@@ -1832,6 +2141,7 @@
               showToast('パスワードが違います');
               return;
             }
+            state.isPremium = Boolean(data.isPremium);
             state.currentUser = { accountName: data.accountName || accountName, accountKey };
             if (typeof data.rankingOptIn === 'boolean') {
               state.rankingOptIn = data.rankingOptIn;
@@ -1847,6 +2157,7 @@
             renderAccountUI();
             startCloudSync(accountKey);
             closeAuthModal();
+            showKyotsuCountdownSplash();
             showToast(`「${state.currentUser.accountName}」でログインしました！`);
           }
         } catch (err) {
@@ -1872,6 +2183,7 @@
           renderTimerControls();
         }
         state.isAdmin = false;
+        state.isPremium = false;
         state.currentUser = null;
         state.history = [];
         state.todos = [];
@@ -1892,6 +2204,7 @@
           const saved = JSON.parse(raw);
           if (saved && saved.isAdmin) {
             state.isAdmin = true;
+            state.isPremium = true;
             state.currentUser = { accountName: '管理者', accountKey: '__admin__' };
             renderAccountUI();
             renderSiteMaintenanceUI();
@@ -1902,6 +2215,7 @@
           const snap = await db.collection('accounts').doc(saved.accountKey).get();
           if (snap.exists && snap.data().pinHash === saved.pinHash) {
             const sData = snap.data();
+            state.isPremium = Boolean(sData.isPremium);
             state.currentUser = { accountName: sData.accountName || saved.accountName, accountKey: saved.accountKey };
             if (typeof sData.rankingOptIn === 'boolean') {
               state.rankingOptIn = sData.rankingOptIn;
@@ -2398,7 +2712,7 @@
             <div class="flex items-center gap-4 text-right shrink-0 tabular-nums">
               <div>
                 <div class="text-[10px] text-slate-400">区間</div>
-                               <div class="text-sm font-bold text-slate-900">${formatSeconds(lap.splitMs / 1000)}</div>
+                <div class="text-sm font-bold text-slate-900">${formatSeconds(lap.splitMs / 1000)}</div>
               </div>
               <div>
                 <div class="text-[10px] text-slate-400">累計</div>
@@ -2435,6 +2749,17 @@
         ).join('');
         if (preferredValue && list.includes(preferredValue)) {
           el.inputSubject.value = preferredValue;
+          el.inputSubjectOther.value = '';
+        } else if (preferredValue && preferredValue !== 'その他(入力)') {
+          el.inputSubject.value = 'その他(入力)';
+          el.inputSubjectOther.value = preferredValue;
+        } else {
+          el.inputSubject.value = list[0];
+          el.inputSubjectOther.value = '';
+        }
+        syncOtherInputs();
+      }
+                el.inputSubject.value = preferredValue;
         }
       }
 
@@ -2490,6 +2815,7 @@
         el.inputScore.value = '';
         el.inputMaxScore.value = preset.defaultMax;
         el.inputMemo.value = '';
+        if (el.inputNeedsReview) el.inputNeedsReview.checked = false;
 
         // Laps preview
         const lapsToShow = isManual ? [] : state.laps;
@@ -2559,6 +2885,7 @@
         el.inputScore.value = rec.score ?? '';
         el.inputMaxScore.value = rec.maxScore ?? 100;
         el.inputMemo.value = rec.memo || '';
+        if (el.inputNeedsReview) el.inputNeedsReview.checked = Boolean(rec.needsReview);
 
         const lapsToShow = Array.isArray(rec.laps) ? rec.laps : [];
         if (lapsToShow.length > 0) {
@@ -2637,6 +2964,7 @@
               score,
               maxScore,
               memo,
+              needsReview: Boolean(el.inputNeedsReview && el.inputNeedsReview.checked),
             };
             state.history[idx] = updatedRecord;
             if (state.currentUser && db) {
@@ -2667,6 +2995,7 @@
           maxScore,
           laps: isManual ? [] : state.laps.map((l) => ({ ...l })),
           memo,
+          needsReview: Boolean(el.inputNeedsReview && el.inputNeedsReview.checked),
         };
 
         state.history.unshift(record);
@@ -2688,8 +3017,13 @@
         }
 
         renderHistory();
+        renderEventTree();
         switchTab('history');
-        showToast('自己採点とタイムを保存しました！');
+        if (state.history.length > 0 && state.history.length % 5 === 0) {
+          showToast(`🎄 飾り${state.history.length}個達成！新しい勉強の名言が解放されました！`);
+        } else {
+          showToast('自己採点とタイムを保存しました！（🎄飾り+1）');
+        }
       }
 
       // History rendering
@@ -2752,9 +3086,21 @@
 
         el.historyFilterCategory.value = state.filterCategory;
 
+        const reviewCount = state.history.filter((r) => r.needsReview).length;
+        if (el.reviewOnlyCount) el.reviewOnlyCount.textContent = reviewCount;
+        if (el.btnHistoryAll && el.btnHistoryReviewOnly) {
+          el.btnHistoryAll.className = !state.filterReviewOnly
+            ? 'py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all'
+            : 'py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+          el.btnHistoryReviewOnly.className = state.filterReviewOnly
+            ? 'py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-amber-700 shadow-sm transition-all'
+            : 'py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+        }
+
         // Filtered records
         const q = state.searchQuery.trim().toLowerCase();
         const filtered = state.history.filter((r) => {
+          if (state.filterReviewOnly && !r.needsReview) return false;
           if (state.filterCategory !== 'all') {
             if (state.filterCategory === '私立二次') {
               if (r.timerCategory !== '私立二次' && r.timerCategory !== '私立') return false;
@@ -2783,11 +3129,38 @@
         }
         el.historyEmpty.classList.add('hidden');
 
+        const nowMs = Date.now();
         el.historyList.innerHTML = filtered.map((r) => {
           const rate = r.maxScore > 0 ? Math.round((r.score / r.maxScore) * 100) : 0;
           const isOver = r.elapsedSeconds > r.targetSeconds;
           const expanded = state.expandedHistoryIds.has(r.id);
           const lapCount = Array.isArray(r.laps) ? r.laps.length : 0;
+
+          // Days elapsed since this attempt
+          const recTime = r.createdAt ? new Date(r.createdAt).getTime() : nowMs;
+          const daysAgo = Math.max(0, Math.floor((nowMs - recTime) / 86400000));
+          const daysAgoText = daysAgo === 0 ? '今日' : `${daysAgo}日前`;
+
+          // Compare with previous attempt of same university + subjectName + year
+          const prevRec = state.history.find((other) =>
+            other.id !== r.id &&
+            (other.university || '') === (r.university || '') &&
+            (other.subjectName || '') === (r.subjectName || '') &&
+            String(other.year || '') === String(r.year || '') &&
+            new Date(other.createdAt || 0).getTime() < recTime
+          );
+          let prevDiffHtml = '';
+          if (prevRec && prevRec.maxScore > 0 && r.maxScore > 0) {
+            const prevRate = Math.round((prevRec.score / prevRec.maxScore) * 100);
+            const diff = rate - prevRate;
+            const diffSign = diff > 0 ? `+${diff}%` : `${diff}%`;
+            const diffCls = diff > 0
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : diff < 0
+              ? 'bg-rose-50 text-rose-700 border-rose-200'
+              : 'bg-slate-100 text-slate-600 border-slate-200';
+            prevDiffHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${diffCls} tabular-nums">前回比 ${diffSign} (前回 ${prevRate}%)</span>`;
+          }
 
           return `
             <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all">
@@ -2806,11 +3179,14 @@
                         return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${catStyle}">${escapeHtml(r.timerCategory)}</span>`;
                       })() : ''}
                       ${r.university ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(r.university)}</span>` : ''}
-                      ${r.year ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(r.year)}年</span>` : ''}
+                      ${r.year ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(r.year)}年</span>` : ''}
                       <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                         ${escapeHtml(r.subjectName)}
                       </span>
-                      ${r.examNumber ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
+                      ${r.examNumber ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
+                      ${r.needsReview ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">🔁 要復習</span>' : ''}
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums">前回から${daysAgoText}</span>
+                      ${prevDiffHtml}
                       <span class="text-xs text-slate-400 tabular-nums ml-1">${formatDateJP(r.createdAt)}</span>
                     </div>
                     <h3 class="text-base font-bold text-slate-900 break-words">${escapeHtml(r.examName)}</h3>
@@ -2839,7 +3215,15 @@
                     </span>
                   </div>
 
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-retry-id="${r.id}"
+                      class="px-2.5 py-1 rounded-lg font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors">
+                      ↻ 今すぐ再挑戦
+                    </button>
+                    <button type="button" data-toggle-review="${r.id}"
+                      class="px-2.5 py-1 rounded-lg font-semibold border transition-colors ${r.needsReview ? 'bg-amber-100 border-amber-300 text-amber-800 hover:bg-amber-200' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                      ${r.needsReview ? '要復習 ✓' : '要復習'}
+                    </button>
                     <button type="button" data-toggle-detail="${r.id}"
                       class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
                       ${expanded ? '詳細を閉じる ▲' : 'ラップ・詳細 ▼'}
@@ -3598,7 +3982,8 @@
 
         el.groupActiveTitle.textContent = activeGrp.groupName;
         el.groupMemberCount.textContent = `${state.groupMembers.length}人`;
-                // Member filter chips
+
+        // Member filter chips
         const selfKey = state.currentUser ? state.currentUser.accountKey : '';
         el.groupMemberChips.innerHTML = [
           `<button type="button" data-group-member="all"
@@ -3622,6 +4007,78 @@
             `;
           }),
         ].join('');
+
+        // Weekly Group Ranking (since Monday 00:00 local time)
+        if (el.groupWeeklyRankingList) {
+          const nowD = new Date();
+          const dayOfWeek = (nowD.getDay() + 6) % 7; // Mon=0 ... Sun=6
+          const mondayStart = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() - dayOfWeek, 0, 0, 0, 0).getTime();
+
+          const memberStatsMap = new Map();
+          state.groupMembers.forEach((m) => {
+            if (m.shareRecords === false) return;
+            memberStatsMap.set(m.accountKey, {
+              accountKey: m.accountKey,
+              accountName: m.accountName || 'メンバー',
+              totalSec: 0,
+              count: 0,
+            });
+          });
+          state.groupRecords.forEach((r) => {
+            const t = r.createdAt ? new Date(r.createdAt).getTime() : 0;
+            if (t < mondayStart) return;
+            if (!memberStatsMap.has(r.accountKey)) {
+              memberStatsMap.set(r.accountKey, {
+                accountKey: r.accountKey,
+                accountName: r.accountName || 'メンバー',
+                totalSec: 0,
+                count: 0,
+              });
+            }
+            const entry = memberStatsMap.get(r.accountKey);
+            entry.totalSec += Number(r.elapsedSeconds || 0);
+            entry.count += 1;
+          });
+
+          const weeklyList = [...memberStatsMap.values()].sort((a, b) => {
+            if (state.groupWeeklySort === 'count') {
+              return b.count - a.count || b.totalSec - a.totalSec;
+            }
+            return b.totalSec - a.totalSec || b.count - a.count;
+          });
+
+          if (el.btnGroupWeeklyTime && el.btnGroupWeeklyCount) {
+            el.btnGroupWeeklyTime.className = state.groupWeeklySort === 'time'
+              ? 'px-2.5 py-1 rounded-md text-xs font-bold bg-white text-indigo-700 shadow-sm transition-all'
+              : 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+            el.btnGroupWeeklyCount.className = state.groupWeeklySort === 'count'
+              ? 'px-2.5 py-1 rounded-md text-xs font-bold bg-white text-indigo-700 shadow-sm transition-all'
+              : 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+          }
+
+          if (weeklyList.length === 0) {
+            el.groupWeeklyRankingList.innerHTML = '<div class="text-xs text-slate-400 text-center py-3">今週の記録はまだありません</div>';
+          } else {
+            el.groupWeeklyRankingList.innerHTML = weeklyList.map((item, idx) => {
+              const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}位`;
+              const isSelf = item.accountKey === selfKey;
+              const mins = Math.round(item.totalSec / 60);
+              const timeStr = mins >= 60 ? `${Math.floor(mins / 60)}時間${mins % 60}分` : `${mins}分`;
+              return `
+                <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border ${isSelf ? 'bg-indigo-50/70 border-indigo-200' : 'bg-slate-50/70 border-slate-100'}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 text-center text-sm font-extrabold shrink-0">${medal}</span>
+                    <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(item.accountName)}${isSelf ? ' (自分)' : ''}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-xs tabular-nums shrink-0">
+                    <span class="font-extrabold ${state.groupWeeklySort === 'time' ? 'text-indigo-700' : 'text-slate-700'}">${timeStr}</span>
+                    <span class="font-bold ${state.groupWeeklySort === 'count' ? 'text-indigo-700' : 'text-slate-500'}">${item.count}回</span>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
 
         // Subject options
         const subSet = new Set();
@@ -3791,23 +4248,26 @@
         el.viewTodo.classList.toggle('hidden', tab !== 'todo');
         el.viewRanking.classList.toggle('hidden', tab !== 'ranking');
         el.viewGroup.classList.toggle('hidden', tab !== 'group');
+        if (el.viewEvent) el.viewEvent.classList.toggle('hidden', tab !== 'event');
 
         el.tabTimer.className = tab === 'timer' ? activeCls : inactiveCls;
         el.tabHistory.className = tab === 'history' ? activeCls : inactiveCls;
 
-        const isMenuTab = tab === 'todo' || tab === 'ranking' || tab === 'group';
+        const isMenuTab = tab === 'todo' || tab === 'ranking' || tab === 'group' || tab === 'event';
         el.btnNavMenu.className = isMenuTab ? activeCls : inactiveCls;
-        el.navMenuLabel.textContent = tab === 'todo' ? 'ToDo' : tab === 'ranking' ? '順位' : tab === 'group' ? 'グループ' : 'メニュー';
+        el.navMenuLabel.textContent = tab === 'todo' ? 'ToDo' : tab === 'ranking' ? '順位' : tab === 'group' ? 'グループ' : tab === 'event' ? 'イベント' : 'メニュー';
 
         el.tabTodo.className = tab === 'todo' ? menuActiveCls : menuInactiveCls;
         el.tabRanking.className = tab === 'ranking' ? menuActiveCls : menuInactiveCls;
-        el.tabGroup.className = tab === 'group' ? menuActiveCls : menuInactiveCls;
+                el.tabGroup.className = tab === 'group' ? menuActiveCls : menuInactiveCls;
+        if (el.tabEvent) el.tabEvent.className = tab === 'event' ? menuActiveCls : menuInactiveCls;
 
         el.tabTimer.setAttribute('aria-selected', tab === 'timer' ? 'true' : 'false');
         el.tabHistory.setAttribute('aria-selected', tab === 'history' ? 'true' : 'false');
         el.tabTodo.setAttribute('aria-selected', tab === 'todo' ? 'true' : 'false');
         el.tabRanking.setAttribute('aria-selected', tab === 'ranking' ? 'true' : 'false');
         el.tabGroup.setAttribute('aria-selected', tab === 'group' ? 'true' : 'false');
+        if (el.tabEvent) el.tabEvent.setAttribute('aria-selected', tab === 'event' ? 'true' : 'false');
 
         if (tab === 'history') {
           renderHistory();
@@ -3821,6 +4281,8 @@
           if (state.activeGroupKey) {
             loadGroupData(state.activeGroupKey);
           }
+        } else if (tab === 'event') {
+          renderEventTree();
         }
       }
 
@@ -3865,6 +4327,7 @@
       el.tabTodo.addEventListener('click', () => switchTab('todo'));
       el.tabRanking.addEventListener('click', () => switchTab('ranking'));
       el.tabGroup.addEventListener('click', () => switchTab('group'));
+      if (el.tabEvent) el.tabEvent.addEventListener('click', () => switchTab('event'));
 
       el.btnGroupOptin.addEventListener('click', toggleGroupOptIn);
       el.btnToggleGroupForm.addEventListener('click', () => {
@@ -4123,7 +4586,166 @@
         renderHistory();
       });
 
+      if (el.btnHistoryAll) {
+        el.btnHistoryAll.addEventListener('click', () => {
+          state.filterReviewOnly = false;
+          renderHistory();
+        });
+      }
+      function openPremiumModal() {
+        if (el.premiumModal) el.premiumModal.classList.remove('hidden');
+      }
+      function closePremiumModal() {
+        if (el.premiumModal) el.premiumModal.classList.add('hidden');
+      }
+      function hasPremiumAccess() {
+        return Boolean(state.isPremium || state.isAdmin);
+      }
+      if (el.btnClosePremium) {
+        el.btnClosePremium.addEventListener('click', closePremiumModal);
+      }
+      if (el.premiumModal) {
+        el.premiumModal.addEventListener('click', (e) => {
+          if (e.target === el.premiumModal) closePremiumModal();
+        });
+      }
+      if (el.inputNeedsReview) {
+        el.inputNeedsReview.addEventListener('click', (e) => {
+          if (!hasPremiumAccess()) {
+            e.preventDefault();
+            el.inputNeedsReview.checked = false;
+            openPremiumModal();
+          }
+        });
+      }
+
+      if (el.btnHistoryReviewOnly) {
+        el.btnHistoryReviewOnly.addEventListener('click', () => {
+          if (!hasPremiumAccess()) {
+            openPremiumModal();
+            return;
+          }
+          state.filterReviewOnly = true;
+          renderHistory();
+        });
+      }
+      if (el.btnGroupWeeklyTime) {
+        el.btnGroupWeeklyTime.addEventListener('click', () => {
+          state.groupWeeklySort = 'time';
+          renderGroupSection();
+        });
+      }
+      if (el.btnGroupWeeklyCount) {
+        el.btnGroupWeeklyCount.addEventListener('click', () => {
+          state.groupWeeklySort = 'count';
+          renderGroupSection();
+        });
+      }
+
+      let kyotsuSplashTimer = null;
+      function showKyotsuCountdownSplash() {
+        if (!el.kyotsuSplash || !el.kyotsuMain || state.isAdmin) return;
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const targetStart = new Date(2027, 0, 16).getTime(); // 2027-01-16
+        const diffDays = Math.ceil((targetStart - todayStart) / 86400000);
+        if (diffDays < 0) return;
+        if (diffDays === 0) {
+          el.kyotsuMain.innerHTML = '<span class="text-rose-600">いよいよ本番当日！</span>';
+          if (el.kyotsuSub) el.kyotsuSub.textContent = '自分を信じて出し切ろう';
+        } else {
+          el.kyotsuMain.innerHTML = `あと <span class="text-indigo-600">${diffDays}</span> 日`;
+          if (el.kyotsuSub) el.kyotsuSub.textContent = '2027年1月16日(土) 本番まで';
+        }
+        el.kyotsuSplash.classList.remove('hidden', 'opacity-0');
+        clearTimeout(kyotsuSplashTimer);
+        kyotsuSplashTimer = setTimeout(hideKyotsuCountdownSplash, 4000);
+      }
+      function hideKyotsuCountdownSplash() {
+        if (!el.kyotsuSplash) return;
+        clearTimeout(kyotsuSplashTimer);
+        el.kyotsuSplash.classList.add('opacity-0');
+        setTimeout(() => {
+          el.kyotsuSplash.classList.add('hidden');
+          el.kyotsuSplash.classList.remove('opacity-0');
+        }, 250);
+      }
+      if (el.kyotsuSplash) {
+        el.kyotsuSplash.addEventListener('click', hideKyotsuCountdownSplash);
+      }
+
+      function retryHistoryRecord(recordId) {
+        const rec = state.history.find((r) => r.id === recordId);
+        if (!rec) return;
+        if (state.isRunning) {
+          stopTimerInterval();
+          state.isRunning = false;
+        }
+        state.elapsedMs = 0;
+        state.overtimeAlerted = false;
+        state.laps = [];
+
+        const cat = rec.timerCategory === '私立' ? '私立二次' : (rec.timerCategory || '共通テスト');
+        const targetMins = Math.max(1, Math.round((rec.targetSeconds || 3600) / 60));
+
+        if (cat === '共通テスト') {
+          switchTimerMode('kyotsu');
+          const match = KYOTSU_PRESETS.find((p) => p.name === rec.subjectName || p.minutes === targetMins);
+          if (match) {
+            state.selectedKyotsuId = match.id;
+            renderSubjectPresets();
+          }
+        } else if (cat === '私立二次') {
+          switchTimerMode('shiritsu');
+          const match = SHIRITSU_PRESETS.find((p) => p.minutes === targetMins);
+          if (match) {
+            state.selectedShiritsuId = match.id;
+            renderSubjectPresets();
+          }
+        } else if (cat === 'AI演習') {
+          switchTimerMode('ai');
+          if (el.inputAiMinutes) el.inputAiMinutes.value = targetMins;
+        } else {
+          switchTimerMode('custom');
+          if (el.inputCustomMinutes) el.inputCustomMinutes.value = targetMins;
+        }
+
+        renderAllTimer();
+        switchTab('timer');
+        showToast(`「${rec.examName}」(${targetMins}分) をセットしました！スタートで再挑戦できます`);
+      }
+
       el.historyList.addEventListener('click', (e) => {
+        const retryBtn = e.target.closest('[data-retry-id]');
+        if (retryBtn) {
+          if (!hasPremiumAccess()) {
+            openPremiumModal();
+            return;
+          }
+          retryHistoryRecord(retryBtn.dataset.retryId);
+          return;
+        }
+        const reviewBtn = e.target.closest('[data-toggle-review]');
+        if (reviewBtn) {
+          if (!hasPremiumAccess()) {
+            openPremiumModal();
+            return;
+          }
+          const id = reviewBtn.dataset.toggleReview;
+          const idx = state.history.findIndex((r) => r.id === id);
+          if (idx !== -1) {
+            const updated = { ...state.history[idx], needsReview: !state.history[idx].needsReview };
+            state.history[idx] = updated;
+            if (state.currentUser && db) {
+              saveRecordToCloud(updated);
+            } else {
+              saveHistory();
+            }
+            renderHistory();
+            showToast(updated.needsReview ? '要復習リストに追加しました' : '要復習から外しました');
+          }
+          return;
+        }
         const editBtn = e.target.closest('[data-edit-id]');
         if (editBtn) {
           openEditModal(editBtn.dataset.editId);
@@ -4206,6 +4828,300 @@
       renderAllTimer();
       renderHistory();
       renderTodos();
+      // ==================== CHRISTMAS EVENT (TREE & QUOTES) ====================
+      const STUDY_QUOTES = [
+        '西澤🧅「志‼️」',
+        '西村😷「思考判断と知識技能を間違えないようにしてください...」',
+        '慎之介😤「はい、じゃあはじめまーす」',
+        '西澤🧅「明治大学合格‼️ばんざーい🙌」',
+        '西村😷「よかったですねえ向陵にきて」',
+        '慎之介😤「田高ポイント‼️」',
+        '西澤🧅「東進衛生予備校長岡大手口校の西澤でございます‼️‼️‼️‼️」',
+        '西村😷「はじめますぅ...あれ？聞こえてない？はじめますぅ..」',
+        '西澤🧅「お‼️いいね‼️じゃあ高崎経済と東京経済はどう？」',
+        '西村😷「IVEが長岡にくる！って思ったら、テスト期間なんですよね...うーん...」',
+        '慎之介😤「はい残念ながら今日当たってしまうのは」',
+        '西澤🧅「いいね！いいね！いいね！いいね！いいね！いいね！いいね！」',
+        '西村😷「私は悪くありません。機会が悪いんですぅ」',
+        '西澤🧅「志とは」',
+        '西村😷「私は梅干しが嫌いですぅ...」',
+        '西澤🧅「西澤農園のお米は世界一‼️」',
+        '西村😷「機械が選びます。機械というかルーレットですね。」',
+        '西澤🧅「未来発見講座‼️」',
+        '西村😷「んー...」',
+        '西澤🧅「あいあーい」',
+        '西村😷「テストの訂正ですぅ…ここですここぉ…」',
+        '西澤🧅「ホームルームには参加してください」',
+        '西村😷「わかってたなら言ってくださいよぉ。わかってたでしょ」',
+        '西澤🧅「にっしーはあんこ1択！」',
+        '西村😷「はやく配りすぎちゃったなあ...」',
+        '西澤🧅「ゆめやくんを見習って！」',
+        '西村😷「んっ。これいいでしょ。韓国アイドルのタオル...」',
+        '西澤🧅「あ、そーすか。」',
+        '西村😷「ふふふーん(鼻歌)」',
+        '西澤🧅「長高、大手、中越など」',
+      ];
+
+      const TREE_ORNAMENT_SLOTS = [
+        [160, 125], [140, 148], [180, 150], [160, 178], [122, 200],
+        [198, 202], [146, 222], [176, 224], [105, 252], [215, 254],
+        [135, 268], [162, 260], [188, 270], [88, 290],  [232, 290],
+        [118, 295], [150, 294], [176, 296], [205, 294], [160, 92],
+        [130, 128], [188, 128], [112, 185], [208, 185], [160, 204],
+        [98, 232],  [222, 232], [130, 244], [190, 244], [76, 275],
+        [244, 275], [104, 282], [216, 282], [160, 282], [148, 108],
+        [172, 108], [134, 175], [186, 175], [150, 245], [172, 245],
+      ];
+
+      const ORNAMENT_COLORS = ['#ef4444', '#facc15', '#38bdf8', '#c084fc', '#fb923c', '#f472b6'];
+
+      function renderEventTree() {
+        if (!el.treeOrnamentsLayer) return;
+        const count = state.history.length;
+        if (el.eventOrnamentCount) el.eventOrnamentCount.textContent = `${count}個`;
+
+        const mod5 = count % 5;
+        const remain = mod5 === 0 ? 5 : 5 - mod5;
+        const curStep = count > 0 && mod5 === 0 ? 5 : mod5;
+        if (el.eventNextQuoteLabel) {
+          el.eventNextQuoteLabel.textContent = `次の名言解放まで あと ${remain}個`;
+        }
+        if (el.eventProgressFraction) {
+          el.eventProgressFraction.textContent = `${curStep} / 5`;
+        }
+        if (el.eventProgressBar) {
+          el.eventProgressBar.style.width = `${(curStep / 5) * 100}%`;
+        }
+
+        // Top star glows when 5+ ornaments
+        if (el.treeTopStar && el.treeStarGlow) {
+          if (count >= 5) {
+            el.treeTopStar.setAttribute('fill', '#fde047');
+            el.treeStarGlow.classList.remove('hidden');
+          } else {
+            el.treeTopStar.setAttribute('fill', '#94a3b8');
+            el.treeStarGlow.classList.add('hidden');
+          }
+        }
+
+        // Draw ornaments (1 per solved problem)
+        const visibleCount = Math.min(count, TREE_ORNAMENT_SLOTS.length);
+        let svgParts = '';
+        for (let i = 0; i < visibleCount; i++) {
+          const [x, y] = TREE_ORNAMENT_SLOTS[i];
+          const color = ORNAMENT_COLORS[i % ORNAMENT_COLORS.length];
+          svgParts += `<circle cx="${x}" cy="${y}" r="6.5" fill="${color}" stroke="#ffffff" stroke-width="1.2" />`;
+          svgParts += `<circle cx="${x - 2}" cy="${y - 2}" r="1.8" fill="#ffffff" opacity="0.7" />`;
+        }
+        el.treeOrnamentsLayer.innerHTML = svgParts;
+
+        if (el.eventTreeCaption) {
+          if (count === 0) {
+            el.eventTreeCaption.textContent = 'まだ飾りがありません。タイマーで過去問を1問解いて飾りを付けよう！';
+          } else if (count < 5) {
+            el.eventTreeCaption.textContent = `飾りが${count}個付きました！あと${5 - count}個で最初の勉強の名言が解放されます`;
+          } else {
+            el.eventTreeCaption.textContent = `✨ 合計${count}個の飾りが輝いています！このまま合格まで積み上げよう`;
+          }
+        }
+
+        // Unlocked quotes (every 5 ornaments)
+        const unlockedCount = Math.floor(count / 5);
+        if (el.eventQuotesUnlockedBadge) {
+          el.eventQuotesUnlockedBadge.textContent = `${unlockedCount}個解放`;
+        }
+        if (el.eventQuotesList) {
+          let html = '';
+          for (let q = 0; q < unlockedCount; q++) {
+            const quoteText = STUDY_QUOTES[q % STUDY_QUOTES.length];
+            const milestone = (q + 1) * 5;
+            html += `
+              <div class="p-3.5 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-rose-50 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-200 text-amber-900">🎄 飾り${milestone}個達成</span>
+                  <span class="text-[11px] font-bold text-rose-600">解放済み</span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">${escapeHtml(quoteText)}</p>
+              </div>
+            `;
+          }
+          const nextMilestone = (unlockedCount + 1) * 5;
+          html += `
+            <div class="p-3.5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-500">🔒 飾り${nextMilestone}個達成の名言</div>
+              <div class="text-xs font-extrabold text-indigo-600 tabular-nums">あと${nextMilestone - count}問</div>
+            </div>
+          `;
+          el.eventQuotesList.innerHTML = html;
+        }
+      }
+
+      // ==================== MARKSHEET AI (PREMIUM) ====================
+      let msAnswers = [];
+      let msLastCorrectCount = null;
+      let msLastGradedTotal = null;
+
+      function openMarksheetAiModal() {
+        if (!hasPremiumAccess()) {
+          openPremiumModal();
+          return;
+        }
+        try {
+          if (el.inputMsGeminiKey) {
+            el.inputMsGeminiKey.value = localStorage.getItem(MS_GEMINI_KEY_STORAGE) || '';
+          }
+        } catch (e) {}
+        if (el.msErrorBox) el.msErrorBox.classList.add('hidden');
+        if (el.marksheetAiModal) el.marksheetAiModal.classList.remove('hidden');
+      }
+      function closeMarksheetAiModal() {
+        if (el.marksheetAiModal) el.marksheetAiModal.classList.add('hidden');
+      }
+
+      function renderMsAnswers(correctStr = '') {
+        if (!el.msResultSection || !el.msAnswersGrid) return;
+        el.msResultSection.classList.remove('hidden');
+        let correctCount = 0;
+        let gradedTotal = 0;
+        const hasGrade = correctStr.length > 0 && msAnswers.length > 0;
+        el.msAnswersGrid.innerHTML = msAnswers.map((ans, idx) => {
+          const expected = (hasGrade && idx < correctStr.length) ? correctStr[idx] : null;
+          const isOk = expected !== null && String(ans) === expected;
+          if (expected !== null) gradedTotal += 1;
+          if (isOk) correctCount += 1;
+          const borderCls = expected === null
+            ? 'border-slate-200 bg-slate-50'
+            : isOk
+            ? 'border-emerald-300 bg-emerald-50'
+            : 'border-rose-300 bg-rose-50';
+          return `
+            <div class="rounded-xl border p-2 flex items-center justify-between gap-1.5 ${borderCls}">
+              <span class="text-[11px] font-bold text-slate-600 tabular-nums">問${idx + 1}</span>
+              <select data-ms-idx="${idx}" class="px-1.5 py-0.5 rounded-lg border border-slate-300 bg-white text-xs font-extrabold text-slate-900 tabular-nums">
+                ${[0,1,2,3,4,5,6,7,8,9].map((n) => `<option value="${n}" ${String(ans) === String(n) ? 'selected' : ''}>${n}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        }).join('');
+        if (hasGrade && gradedTotal > 0) {
+          msLastCorrectCount = correctCount;
+          msLastGradedTotal = gradedTotal;
+          el.msScoreBadge.classList.remove('hidden');
+          el.msScoreBadge.textContent = `${correctCount} / ${gradedTotal}問正解`;
+          el.btnMsApplyScore.classList.remove('hidden');
+        } else {
+          msLastCorrectCount = null;
+          msLastGradedTotal = null;
+          el.msScoreBadge.classList.add('hidden');
+          el.btnMsApplyScore.classList.add('hidden');
+        }
+      }
+
+      if (el.btnOpenMarksheetAi) el.btnOpenMarksheetAi.addEventListener('click', openMarksheetAiModal);
+      if (el.btnCloseMarksheetAi) el.btnCloseMarksheetAi.addEventListener('click', closeMarksheetAiModal);
+      if (el.btnMsSaveKey) {
+        el.btnMsSaveKey.addEventListener('click', () => {
+          const val = (el.inputMsGeminiKey.value || '').trim();
+          try { localStorage.setItem(MS_GEMINI_KEY_STORAGE, val); } catch (e) {}
+          showToast(val ? 'APIキーを保存しました' : 'APIキーをクリアしました');
+        });
+      }
+      if (el.msAnswersGrid) {
+        el.msAnswersGrid.addEventListener('change', (e) => {
+          const sel = e.target.closest('[data-ms-idx]');
+          if (!sel) return;
+          msAnswers[Number(sel.dataset.msIdx)] = Number(sel.value);
+        });
+      }
+      if (el.btnMsGrade) {
+        el.btnMsGrade.addEventListener('click', () => {
+          const c = (el.inputMsCorrect.value || '').replace(/[^0-9]/g, '');
+          if (!c) {
+            showToast('模範解答の数字を入力してください');
+            return;
+          }
+          renderMsAnswers(c);
+          showToast('自動採点しました！');
+        });
+      }
+      if (el.btnMsApplyScore) {
+        el.btnMsApplyScore.addEventListener('click', () => {
+          if (msLastCorrectCount !== null && msLastGradedTotal !== null) {
+            el.inputScore.value = msLastCorrectCount;
+            el.inputMaxScore.value = msLastGradedTotal;
+            closeMarksheetAiModal();
+            showToast(`${msLastCorrectCount} / ${msLastGradedTotal} を点数欄に反映しました`);
+          }
+        });
+      }
+      if (el.inputMsFile) {
+        el.inputMsFile.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const apiKey = (el.inputMsGeminiKey.value || '').trim();
+          if (!apiKey) {
+            showToast('先にGemini APIキーを入力して保存してください');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const dataUrl = String(reader.result);
+            const base64Data = dataUrl.split(',')[1];
+            const mimeType = file.type || 'image/jpeg';
+            if (el.msErrorBox) el.msErrorBox.classList.add('hidden');
+            if (el.msLoading) el.msLoading.classList.remove('hidden');
+            if (el.msResultSection) el.msResultSection.classList.add('hidden');
+            try {
+              const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+              const body = {
+                contents: [{
+                  parts: [
+                    { text: "このマークシート画像から、マークが塗られている設問を先頭から順番にすべて（最大60問まで）読み取り、0〜9の数字のJSON配列のみで返してください。何も塗られていない空欄の設問は無視し、塗られているところまでを出力してください。例: [2,5,0,8,3,1,9,4,7,6]" },
+                    { inline_data: { mime_type: mimeType, data: base64Data } }
+                  ]
+                }]
+              };
+              let lastErr = '';
+              let succeededJson = null;
+              let usedModel = '';
+              for (const model of models) {
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const res = await fetch(endpoint, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(body),
+                });
+                if (res.ok) {
+                  succeededJson = await res.json();
+                  usedModel = model;
+                  break;
+                }
+                const errData = await res.json().catch(() => ({}));
+                lastErr = `[${model}] ${errData?.error?.message || ('HTTP ' + res.status)}`;
+                if (res.status === 400 || res.status === 401 || res.status === 403) break;
+              }
+              if (!succeededJson) throw new Error(lastErr || 'API呼び出しに失敗しました');
+              const respText = succeededJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              const match = respText.match(/\[[\s\d,]+\]/);
+              if (!match) throw new Error('マーク番号を抽出できませんでした');
+              msAnswers = JSON.parse(match[0]).slice(0, 60).map((n) => Number(n)).filter((n) => Number.isInteger(n) && n >= 0 && n <= 9);
+              el.msResultNote.textContent = `Gemini AI (${usedModel}) で ${msAnswers.length}問分を読み取りました`;
+              renderMsAnswers((el.inputMsCorrect.value || '').replace(/[^0-9]/g, ''));
+              showToast('読み取りが完了しました！');
+            } catch (err) {
+              if (el.msErrorBox) {
+                el.msErrorBox.textContent = 'エラー詳細: ' + (err.message || '読み取りエラー');
+                el.msErrorBox.classList.remove('hidden');
+              }
+              showToast('読み取りエラー');
+            } finally {
+              if (el.msLoading) el.msLoading.classList.add('hidden');
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
       // ==================== ADMIN & SITE MAINTENANCE ====================
       let maintenanceBypass = false;
       let maintenanceTapCount = 0;
@@ -4252,11 +5168,11 @@
         });
       }
 
-      if (el.maintenanceBox) {
-        el.maintenanceBox.addEventListener('click', () => {
+      if (el.maintenanceScreen) {
+        el.maintenanceScreen.addEventListener('click', () => {
           maintenanceTapCount += 1;
           clearTimeout(maintenanceTapTimer);
-          maintenanceTapTimer = setTimeout(() => { maintenanceTapCount = 0; }, 1500);
+          maintenanceTapTimer = setTimeout(() => { maintenanceTapCount = 0; }, 3000);
           if (maintenanceTapCount >= 5) {
             maintenanceTapCount = 0;
             maintenanceBypass = true;
@@ -4331,6 +5247,7 @@
               accountName: data.accountName || '(名前なし)',
               pin: data.pin || data.adminViewPin || '',
               hasPinHash: Boolean(data.pinHash),
+              isPremium: Boolean(data.isPremium),
               createdAt: data.createdAt || '',
               records: [],
             };
@@ -4398,6 +5315,13 @@
           ? 'font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded-md border border-indigo-200'
           : 'text-xs font-semibold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200';
         document.getElementById('admin-sel-acct-created').textContent = adminFormatDateJP(acct.createdAt);
+        const premBtn = document.getElementById('btn-admin-toggle-premium');
+        if (premBtn) {
+          premBtn.textContent = acct.isPremium ? '👑 プレミアム中（OFFにする）' : '👑 プレミアムをONにする';
+          premBtn.className = acct.isPremium
+            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors'
+            : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white hover:bg-amber-600 transition-colors';
+        }
         banner.classList.remove('hidden');
       }
 
@@ -4424,7 +5348,7 @@
             <button type="button" data-admin-select-account="${escapeHtml(acct.accountKey)}"
               class="text-left p-3.5 rounded-xl border transition-all ${active ? 'bg-indigo-50 border-indigo-500 ring-2 ring-indigo-200' : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100/70'}">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(acct.accountName)}</span>
+                <span class="font-bold text-sm text-slate-900 truncate">${acct.isPremium ? '👑 ' : ''}${escapeHtml(acct.accountName)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700 tabular-nums shrink-0">${count}件</span>
               </div>
               <div class="mt-2 flex items-center justify-between gap-2 text-[11px] bg-white rounded-lg border border-slate-200/80 px-2.5 py-1.5">
@@ -4641,6 +5565,26 @@
       document.getElementById('btn-admin-export').addEventListener('click', exportAdminAllJson);
       document.getElementById('btn-admin-logout').addEventListener('click', logoutAccount);
       document.getElementById('btn-admin-toggle-maintenance').addEventListener('click', toggleSiteMaintenance);
+      const btnAdminPrem = document.getElementById('btn-admin-toggle-premium');
+      if (btnAdminPrem) {
+        btnAdminPrem.addEventListener('click', async () => {
+          if (!db || !state.isAdmin || state.adminFilterAccount === 'all') return;
+          const acct = state.adminAccounts.find((a) => a.accountKey === state.adminFilterAccount);
+          if (!acct) return;
+          const nextPrem = !acct.isPremium;
+          btnAdminPrem.disabled = true;
+          try {
+            await db.collection('accounts').doc(acct.accountKey).set({ isPremium: nextPrem }, { merge: true });
+            acct.isPremium = nextPrem;
+            renderAdminAccounts();
+            showToast(`${acct.accountName} をプレミアム${nextPrem ? 'ON' : 'OFF'}にしました`);
+          } catch (err) {
+            showToast('更新に失敗しました');
+          } finally {
+            btnAdminPrem.disabled = false;
+          }
+        });
+      }
       document.getElementById('admin-btn-clear-account').addEventListener('click', clearAdminAccountFilter);
       document.getElementById('admin-btn-selected-clear').addEventListener('click', clearAdminAccountFilter);
 
