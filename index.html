@@ -1248,7 +1248,7 @@
 
   <!-- ==================== CONFIRM MODAL ==================== -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4">
       <div>
         <h3 id="confirm-title" class="text-base font-bold text-slate-900">確認</h3>
         <p id="confirm-message" class="mt-1 text-sm text-slate-600"></p>
@@ -1385,6 +1385,9 @@
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto">
+        <div id="ms-premium-notice" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900">
+          📢 お知らせ：プレミアム会員向けのGemini APIキーが自動入力済みです（そのまま使えます）。
+        </div>
         <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
           <label for="input-ms-gemini-key" class="block text-xs font-bold text-slate-700">Gemini APIキー（端末内に保存）</label>
           <div class="flex gap-2">
@@ -1440,7 +1443,7 @@
   <!-- Toast -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
     <div id="toast-inner" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg"></div>
-  </div>
+      </div>
 
   <script>
     (() => {
@@ -1451,6 +1454,7 @@
       const GROUP_OPTIN_KEY = 'kakomon_timer_group_optin_v1';
       const TODOS_STORAGE_KEY = 'kakomon_timer_todos_v1';
       const MS_GEMINI_KEY_STORAGE = 'kakomon_marksheet_gemini_key_v1';
+      const PREMIUM_DEFAULT_GEMINI_KEY = 'AQ.Ab8RN6IhBWyBTMPTIjjv2vX1UqwXwI6iD3dSApG5AMWazEceNg';
 
       const FIREBASE_CONFIG = {
         apiKey: "AIzaSyANz9y9V4bF-Fb81Pyvp9DUSbKKpWKHmQA",
@@ -2748,7 +2752,7 @@
                 <div class="text-sm font-bold text-slate-900">${formatSeconds(lap.splitMs / 1000)}</div>
               </div>
               <div>
-                              <div class="text-[10px] text-slate-400">累計</div>
+                <div class="text-[10px] text-slate-400">累計</div>
                 <div class="text-xs font-semibold text-slate-500">${formatSeconds(lap.totalMs / 1000)}</div>
               </div>
             </div>
@@ -2884,7 +2888,7 @@
 
         const knownSubs = getSubjectsForCategory(normalizedCat).filter((s) => s !== 'その他(入力)');
         if (knownSubs.includes(rec.subjectName)) {
-          el.inputSubject.value = rec.subjectName;
+                    el.inputSubject.value = rec.subjectName;
           el.inputSubjectOther.value = '';
         } else {
           el.inputSubject.value = 'その他(入力)';
@@ -3207,8 +3211,7 @@
                       </span>
                       ${r.examNumber ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
                       ${r.needsReview ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">🔁 要復習</span>' : ''}
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums">前回から${daysAgoText}</span>
-                      ${prevDiffHtml}
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums">前回から${daysAgoText}</span>${prevDiffHtml}
                       <span class="text-xs text-slate-400 tabular-nums ml-1">${formatDateJP(r.createdAt)}</span>
                     </div>
                     <h3 class="text-base font-bold text-slate-900 break-words">${escapeHtml(r.examName)}</h3>
@@ -3490,7 +3493,7 @@
           el.myRankSubject.textContent = state.rankingSubject;
           el.myRankPos.textContent = `${myIdx + 1}位`;
           el.myRankTotal.textContent = `/ ${ranked.length}人中`;
-          el.myRankScore.textContent = `${mine.score} / ${mine.maxScore}点`;
+          el.myRankScore.textContent = `${mine.score} /${mine.maxScore}点`;
           el.myRankRate.textContent = `得点率 ${Math.round(mine.rate)}%`;
           el.myRankBanner.classList.remove('hidden');
         } else {
@@ -3526,8 +3529,7 @@
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(item.accountName)}</span>
-                    ${isSelf ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">あなた</span>' : ''}
+                    <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(item.accountName)}</span>${isSelf ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">あなた</span>' : ''}
                     ${item.year ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(item.year)}年</span>` : ''}
                   </div>
                   <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums">
@@ -3647,7 +3649,7 @@
         const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
 
         el.todoBadge.textContent = activeCount;
-        el.todoProgressText.textContent = `${doneCount} / ${total}件完了`;
+        el.todoProgressText.textContent = `${doneCount} /${total}件完了`;
         el.todoProgressPct.textContent = `${pct}%`;
         el.todoProgressBar.style.width = `${pct}%`;
         el.btnClearDoneTodos.classList.toggle('hidden', doneCount === 0);
@@ -3717,8 +3719,7 @@
                   </div>
                   <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(t.subject || 'その他')}</span>
-                    ${prioBadge}
-                    ${dueBadge}
+                    ${prioBadge}${dueBadge}
                   </div>
                 </div>
               </div>
@@ -4127,7 +4128,7 @@
           }
           if (state.groupFilterSubject !== 'all' && (r.subjectName || '') !== state.groupFilterSubject) return false;
           if (q) {
-            const hay = `${r.accountName || ''} ${r.timerCategory || ''} ${r.university || ''} ${r.year || ''} ${r.examNumber || ''} ${r.examName || ''} ${r.subjectName || ''} ${r.memo || ''}`.toLowerCase();
+            const hay = `${r.accountName || ''} ${r.timerCategory || ''}${r.university || ''} ${r.year || ''}${r.examNumber || ''} ${r.examName || ''}${r.subjectName || ''} ${r.memo || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -4174,8 +4175,7 @@
                       ${r.timerCategory ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${catStyle}">${escapeHtml(r.timerCategory)}</span>` : ''}
                       ${r.university ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(r.university)}</span>` : ''}
                       ${r.year ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(r.year)}年</span>` : ''}
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(r.subjectName)}</span>
-                      ${r.examNumber ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(r.subjectName)}</span>${r.examNumber ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
                       <span class="text-xs text-slate-400 tabular-nums ml-1">${formatDateJP(r.createdAt)}</span>
                     </div>
                     <h4 class="text-base font-bold text-slate-900 break-words">${escapeHtml(r.examName)}</h4>
@@ -4248,7 +4248,7 @@
       }
 
       function toggleNavMenu() {
-                const isHidden = el.navDropdownMenu.classList.contains('hidden');
+        const isHidden = el.navDropdownMenu.classList.contains('hidden');
         el.navDropdownMenu.classList.toggle('hidden', !isHidden);
         el.btnNavMenu.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
       }
@@ -4324,7 +4324,7 @@
         a.href = url;
         a.download = `kakomon_history_${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(a);
-        a.click();
+                a.click();
         a.remove();
         URL.revokeObjectURL(url);
         showToast('履歴データをJSONで書き出しました');
@@ -4795,35 +4795,7 @@
           const rec = state.history.find((r) => r.id === id);
           openConfirm(
             '履歴を削除しますか？',
-            `「${rec ? rec.examName : ''}」の記録を削除します。この操作は元に戻せません。`,
-            () => {
-              state.history = state.history.filter((r) => r.id !== id);
-              state.expandedHistoryIds.delete(id);
-              if (state.currentUser && db) {
-                deleteRecordFromCloud(id);
-              } else {
-                saveHistory();
-              }
-              renderHistory();
-              showToast('削除しました');
-            }
-          );
-        }
-      });
-
-      // Confirm modal events
-      el.confirmCancel.addEventListener('click', closeConfirm);
-      el.confirmOk.addEventListener('click', () => {
-        const cb = confirmCallback;
-        closeConfirm();
-        if (cb) cb();
-      });
-
-      // Auth events
-      el.btnAccount.addEventListener('click', () => {
-        if (state.currentUser) {
-          openConfirm(
-            `ログイン中: ${state.currentUser.accountName}`,
+            `「${rec ? rec.examName : ''}」の記録を削除します。この操作は元に戻せません。`, () => { state.history = state.history.filter((r) => r.id !== id); state.expandedHistoryIds.delete(id); if (state.currentUser && db) { deleteRecordFromCloud(id); } else { saveHistory(); } renderHistory(); showToast('削除しました'); } ); } });  // Confirm modal events el.confirmCancel.addEventListener('click', closeConfirm); el.confirmOk.addEventListener('click', () => { const cb = confirmCallback; closeConfirm(); if (cb) cb(); });  // Auth events el.btnAccount.addEventListener('click', () => { if (state.currentUser) { openConfirm( `ログイン中: ${state.currentUser.accountName}`,
             'ログアウトしますか？（クラウド上の履歴は消えません）',
             logoutAccount
           );
@@ -4938,19 +4910,10 @@
       function renderEventTree() {
         if (!el.treeOrnamentsLayer) return;
         const count = state.history.length;
-        if (el.eventOrnamentCount) el.eventOrnamentCount.textContent = `${count}個`;
-
-        const mod5 = count % 5;
-        const remain = mod5 === 0 ? 5 : 5 - mod5;
-        const curStep = count > 0 && mod5 === 0 ? 5 : mod5;
-        if (el.eventNextQuoteLabel) {
-          el.eventNextQuoteLabel.textContent = `次の名言解放まで あと ${remain}個`;
+        if (el.eventOrnamentCount) el.eventOrnamentCount.textContent = `${count}個`;  const mod5 = count \% 5; const remain = mod5 === 0 ? 5 : 5 - mod5; const curStep = count > 0 && mod5 === 0 ? 5 : mod5; if (el.eventNextQuoteLabel) { el.eventNextQuoteLabel.textContent = `次の名言解放まで あと ${remain}個`;
         }
         if (el.eventProgressFraction) {
-          el.eventProgressFraction.textContent = `${curStep} / 5`;
-        }
-        if (el.eventProgressBar) {
-          el.eventProgressBar.style.width = `${(curStep / 5) * 100}%`;
+          el.eventProgressFraction.textContent = `${curStep} / 5`; } if (el.eventProgressBar) { el.eventProgressBar.style.width = `${(curStep / 5) * 100}%`;
         }
 
         // Top star glows when 5+ ornaments
@@ -4981,19 +4944,29 @@
           } else if (count < 5) {
             el.eventTreeCaption.textContent = `飾りが${count}個付きました！あと${5 - count}個で最初の勉強の名言が解放されます`;
           } else {
-            el.eventTreeCaption.textContent = `✨ 合計${count}個の飾りが輝いています！このまま合格まで積み上げよう`;
+            el.eventTreeCaption.textContent = `✨ 合計${count}個の飾りが輝いています！このまま合格まで積み上げよう`; } }  // Unlocked quotes (every 5 ornaments) const unlockedCount = Math.floor(count / 5); if (el.eventQuotesUnlockedBadge) { el.eventQuotesUnlockedBadge.textContent = `${unlockedCount}個解放`;
+        }
+        const getShuffledQuotesForUser = () => {
+          const arr = [...STUDY_QUOTES];
+          const seedStr = (state.currentAccount && (state.currentAccount.key || state.currentAccount.name)) || 'guest';
+          let seed = 2166136261;
+          for (let i = 0; i < seedStr.length; i++) {
+            seed ^= seedStr.charCodeAt(i);
+            seed = Math.imul(seed, 16777619);
           }
-        }
+          for (let i = arr.length - 1; i > 0; i--) {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            const j = seed % (i + 1);
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr;
+        };
 
-        // Unlocked quotes (every 5 ornaments)
-        const unlockedCount = Math.floor(count / 5);
-        if (el.eventQuotesUnlockedBadge) {
-          el.eventQuotesUnlockedBadge.textContent = `${unlockedCount}個解放`;
-        }
         if (el.eventQuotesList) {
+          const userQuotes = getShuffledQuotesForUser();
           let html = '';
           for (let q = 0; q < unlockedCount; q++) {
-            const quoteText = STUDY_QUOTES[q % STUDY_QUOTES.length];
+            const quoteText = userQuotes[q % userQuotes.length];
             const milestone = (q + 1) * 5;
             html += `
               <div class="p-3.5 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-rose-50 space-y-1">
@@ -5027,8 +5000,14 @@
           return;
         }
         try {
+          const savedKey = localStorage.getItem(MS_GEMINI_KEY_STORAGE) || '';
+          const effectiveKey = savedKey || (hasPremiumAccess() ? PREMIUM_DEFAULT_GEMINI_KEY : '');
           if (el.inputMsGeminiKey) {
-            el.inputMsGeminiKey.value = localStorage.getItem(MS_GEMINI_KEY_STORAGE) || '';
+            el.inputMsGeminiKey.value = effectiveKey;
+          }
+          const noticeEl = document.getElementById('ms-premium-notice');
+          if (noticeEl) {
+            noticeEl.classList.toggle('hidden', !hasPremiumAccess());
           }
         } catch (e) {}
         if (el.msErrorBox) el.msErrorBox.classList.add('hidden');
@@ -5067,7 +5046,7 @@
           msLastCorrectCount = correctCount;
           msLastGradedTotal = gradedTotal;
           el.msScoreBadge.classList.remove('hidden');
-          el.msScoreBadge.textContent = `${correctCount} / ${gradedTotal}問正解`;
+          el.msScoreBadge.textContent = `${correctCount} /${gradedTotal}問正解`;
           el.btnMsApplyScore.classList.remove('hidden');
         } else {
           msLastCorrectCount = null;
@@ -5110,7 +5089,7 @@
             el.inputScore.value = msLastCorrectCount;
             el.inputMaxScore.value = msLastGradedTotal;
             closeMarksheetAiModal();
-            showToast(`${msLastCorrectCount} / ${msLastGradedTotal} を点数欄に反映しました`);
+            showToast(`${msLastCorrectCount} /${msLastGradedTotal} を点数欄に反映しました`);
           }
         });
       }
@@ -5118,7 +5097,7 @@
         el.inputMsFile.addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
-          const apiKey = (el.inputMsGeminiKey.value || '').trim();
+          const apiKey = (el.inputMsGeminiKey.value || '').trim() || (hasPremiumAccess() ? PREMIUM_DEFAULT_GEMINI_KEY : '');
           if (!apiKey) {
             showToast('先にGemini APIキーを入力して保存してください');
             return;
@@ -5157,7 +5136,7 @@
                   break;
                 }
                 const errData = await res.json().catch(() => ({}));
-                lastErr = `[${model}] ${errData?.error?.message || ('HTTP ' + res.status)}`;
+                lastErr = `[${model}]${errData?.error?.message || ('HTTP ' + res.status)}`;
                 if (res.status === 400 || res.status === 401 || res.status === 403) break;
               }
               if (!succeededJson) throw new Error(lastErr || 'API呼び出しに失敗しました');
@@ -5279,128 +5258,11 @@
         try {
           const d = new Date(isoStr);
           if (Number.isNaN(d.getTime())) return isoStr;
-          return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-        } catch (e) {
-          return isoStr || '--';
-        }
-      }
-
-      function adminFormatPinDisplay(acct) {
-        if (acct.pin) return { text: acct.pin, recorded: true };
-        return { text: '暗号化済み（未記録）', recorded: false };
-      }
-
-      async function fetchAdminData() {
-        if (!db || !state.isAdmin) return;
-        const btnRefresh = document.getElementById('btn-admin-refresh');
-        if (btnRefresh) btnRefresh.disabled = true;
-        setAdminBanner('全アカウントのデータを読み込み中...', 'info');
-        try {
-          const acctSnap = await db.collection('accounts').get();
-          const accounts = [];
-          const allRecords = [];
-          const promises = [];
-          acctSnap.forEach((doc) => {
-            const data = doc.data() || {};
-            const acct = {
-              accountKey: doc.id,
-              accountName: data.accountName || '(名前なし)',
-              pin: data.pin || data.adminViewPin || '',
-              hasPinHash: Boolean(data.pinHash),
-              isPremium: Boolean(data.isPremium),
-              createdAt: data.createdAt || '',
-              records: [],
-            };
-            accounts.push(acct);
-            const p = doc.ref.collection('records').get().then((recSnap) => {
-              recSnap.forEach((rDoc) => {
-                const r = rDoc.data() || {};
-                const fullRec = {
-                  ...r,
-                  id: r.id || rDoc.id,
-                  accountKey: acct.accountKey,
-                  accountName: acct.accountName,
-                };
-                acct.records.push(fullRec);
-                allRecords.push(fullRec);
-              });
-              acct.records.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-            });
-            promises.push(p);
-          });
-          await Promise.all(promises);
-          allRecords.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-          accounts.sort((a, b) => b.records.length - a.records.length);
-          state.adminAccounts = accounts;
-          state.adminAllRecords = allRecords;
-          setAdminBanner('');
-          renderAdminAll();
-          showToast(`読み込み完了（${accounts.length}アカウント / ${allRecords.length}件）`);
-        } catch (err) {
-          setAdminBanner('データの読み込みに失敗しました。Firestoreのルールを確認してください。', 'error');
-        } finally {
-          if (btnRefresh) btnRefresh.disabled = false;
-        }
-      }
-
-      function renderAdminStats() {
-        document.getElementById('admin-stat-accounts').textContent = `${state.adminAccounts.length}`;
-        document.getElementById('admin-stat-records').textContent = `${state.adminAllRecords.length}回`;
-        const totalSec = state.adminAllRecords.reduce((sum, r) => sum + (r.elapsedSeconds || 0), 0);
-        const totalMins = Math.round(totalSec / 60);
-        document.getElementById('admin-stat-time').textContent = totalMins >= 60
-          ? `${Math.floor(totalMins / 60)}時間${totalMins % 60}分`
-          : `${totalMins}分`;
+          return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; } catch (e) { return isoStr \vert{}\vert{} '--'; } }  function adminFormatPinDisplay(acct) { if (acct.pin) return { text: acct.pin, recorded: true }; return { text: '暗号化済み（未記録）', recorded: false }; }  async function fetchAdminData() { if (!db \vert{}\vert{} !state.isAdmin) return; const btnRefresh = document.getElementById('btn-admin-refresh'); if (btnRefresh) btnRefresh.disabled = true; setAdminBanner('全アカウントのデータを読み込み中...', 'info'); try { const acctSnap = await db.collection('accounts').get(); const accounts = []; const allRecords = []; const promises = []; acctSnap.forEach((doc) => { const data = doc.data() \vert{}\vert{} {}; const acct = { accountKey: doc.id, accountName: data.accountName \vert{}\vert{} '(名前なし)', pin: data.pin \vert{}\vert{} data.adminViewPin \vert{}\vert{} '', hasPinHash: Boolean(data.pinHash), isPremium: Boolean(data.isPremium), createdAt: data.createdAt \vert{}\vert{} '', records: [], }; accounts.push(acct); const p = doc.ref.collection('records').get().then((recSnap) => { recSnap.forEach((rDoc) => { const r = rDoc.data() \vert{}\vert{} {}; const fullRec = { ...r, id: r.id \vert{}\vert{} rDoc.id, accountKey: acct.accountKey, accountName: acct.accountName, }; acct.records.push(fullRec); allRecords.push(fullRec); }); acct.records.sort((a, b) => String(b.createdAt \vert{}\vert{} '').localeCompare(String(a.createdAt \vert{}\vert{} ''))); }); promises.push(p); }); await Promise.all(promises); allRecords.sort((a, b) => String(b.createdAt \vert{}\vert{} '').localeCompare(String(a.createdAt \vert{}\vert{} ''))); accounts.sort((a, b) => b.records.length - a.records.length); state.adminAccounts = accounts; state.adminAllRecords = allRecords; setAdminBanner(''); renderAdminAll(); showToast(`読み込み完了（${accounts.length}アカウント / ${allRecords.length}件）`); } catch (err) { setAdminBanner('データの読み込みに失敗しました。Firestoreのルールを確認してください。', 'error'); } finally { if (btnRefresh) btnRefresh.disabled = false; } }  function renderAdminStats() { document.getElementById('admin-stat-accounts').textContent = `${state.adminAccounts.length}`;
+        document.getElementById('admin-stat-records').textContent = `${state.adminAllRecords.length}回`; const totalSec = state.adminAllRecords.reduce((sum, r) => sum + (r.elapsedSeconds \vert{}\vert{} 0), 0); const totalMins = Math.round(totalSec / 60); document.getElementById('admin-stat-time').textContent = totalMins >= 60 ? `${Math.floor(totalMins / 60)}時間${totalMins \% 60}分` : `${totalMins}分`;
         const validRates = state.adminAllRecords.filter((r) => r.maxScore > 0).map((r) => (r.score / r.maxScore) * 100);
         const avgRate = validRates.length > 0 ? Math.round(validRates.reduce((a, b) => a + b, 0) / validRates.length) : null;
-        document.getElementById('admin-stat-rate').textContent = avgRate !== null ? `${avgRate}%` : '--%';
-      }
-
-      function renderAdminSelectedBanner() {
-        const banner = document.getElementById('admin-selected-account-banner');
-        if (state.adminFilterAccount === 'all') {
-          banner.classList.add('hidden');
-          return;
-        }
-        const acct = state.adminAccounts.find((a) => a.accountKey === state.adminFilterAccount);
-        if (!acct) {
-          banner.classList.add('hidden');
-          return;
-        }
-        const pinInfo = adminFormatPinDisplay(acct);
-        document.getElementById('admin-sel-acct-name').textContent = acct.accountName;
-        const pinEl = document.getElementById('admin-sel-acct-pin');
-        pinEl.textContent = pinInfo.text;
-        pinEl.className = pinInfo.recorded
-          ? 'font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded-md border border-indigo-200'
-          : 'text-xs font-semibold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200';
-        document.getElementById('admin-sel-acct-created').textContent = adminFormatDateJP(acct.createdAt);
-        const premBtn = document.getElementById('btn-admin-toggle-premium');
-        if (premBtn) {
-          premBtn.textContent = acct.isPremium ? '👑 プレミアム中（OFFにする）' : '👑 プレミアムをONにする';
-          premBtn.className = acct.isPremium
-            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors'
-            : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white hover:bg-amber-600 transition-colors';
-        }
-        banner.classList.remove('hidden');
-      }
-
-      function renderAdminAccounts() {
-        document.getElementById('admin-btn-clear-account').classList.toggle('hidden', state.adminFilterAccount === 'all');
-        const emptyEl = document.getElementById('admin-accounts-empty');
-        const gridEl = document.getElementById('admin-accounts-grid');
-        if (state.adminAccounts.length === 0) {
-          emptyEl.classList.remove('hidden');
-          gridEl.innerHTML = '';
-          renderAdminSelectedBanner();
-          return;
-        }
-        emptyEl.classList.add('hidden');
-        gridEl.innerHTML = state.adminAccounts.map((acct) => {
-          const active = state.adminFilterAccount === acct.accountKey;
-          const count = acct.records.length;
-          const rates = acct.records.filter((r) => r.maxScore > 0).map((r) => (r.score / r.maxScore) * 100);
-          const avg = rates.length > 0 ? `${Math.round(rates.reduce((a, b) => a + b, 0) / rates.length)}%` : '--%';
+        document.getElementById('admin-stat-rate').textContent = avgRate !== null ? `${avgRate}\%` : '--\%'; }  function renderAdminSelectedBanner() { const banner = document.getElementById('admin-selected-account-banner'); if (state.adminFilterAccount === 'all') { banner.classList.add('hidden'); return; } const acct = state.adminAccounts.find((a) => a.accountKey === state.adminFilterAccount); if (!acct) { banner.classList.add('hidden'); return; } const pinInfo = adminFormatPinDisplay(acct); document.getElementById('admin-sel-acct-name').textContent = acct.accountName; const pinEl = document.getElementById('admin-sel-acct-pin'); pinEl.textContent = pinInfo.text; pinEl.className = pinInfo.recorded ? 'font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded-md border border-indigo-200' : 'text-xs font-semibold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200'; document.getElementById('admin-sel-acct-created').textContent = adminFormatDateJP(acct.createdAt); const premBtn = document.getElementById('btn-admin-toggle-premium'); if (premBtn) { premBtn.textContent = acct.isPremium ? '👑 プレミアム中（OFFにする）' : '👑 プレミアムをONにする'; premBtn.className = acct.isPremium ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white hover:bg-amber-600 transition-colors'; } banner.classList.remove('hidden'); }  function renderAdminAccounts() { document.getElementById('admin-btn-clear-account').classList.toggle('hidden', state.adminFilterAccount === 'all'); const emptyEl = document.getElementById('admin-accounts-empty'); const gridEl = document.getElementById('admin-accounts-grid'); if (state.adminAccounts.length === 0) { emptyEl.classList.remove('hidden'); gridEl.innerHTML = ''; renderAdminSelectedBanner(); return; } emptyEl.classList.add('hidden'); gridEl.innerHTML = state.adminAccounts.map((acct) => { const active = state.adminFilterAccount === acct.accountKey; const count = acct.records.length; const rates = acct.records.filter((r) => r.maxScore > 0).map((r) => (r.score / r.maxScore) * 100); const avg = rates.length > 0 ? `${Math.round(rates.reduce((a, b) => a + b, 0) / rates.length)}%` : '--%';
           const latest = acct.records[0] ? adminFormatDateJP(acct.records[0].createdAt) : '記録なし';
           const created = adminFormatDateJP(acct.createdAt);
           const pinInfo = adminFormatPinDisplay(acct);
@@ -5448,31 +5310,7 @@
         fUni.value = state.adminFilterUniversity;
 
         const fSub = document.getElementById('admin-filter-subject');
-        fSub.innerHTML = ['<option value="all">すべての科目</option>', ...[...subSet].map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)].join('');
-        fSub.value = state.adminFilterSubject;
-      }
-
-      function renderAdminRecords() {
-        const q = state.adminSearchQuery.trim().toLowerCase();
-        const filtered = state.adminAllRecords.filter((r) => {
-          if (state.adminFilterAccount !== 'all' && r.accountKey !== state.adminFilterAccount) return false;
-          if (state.adminFilterCategory !== 'all') {
-            if (state.adminFilterCategory === '私立二次') {
-              if (r.timerCategory !== '私立二次' && r.timerCategory !== '私立') return false;
-            } else if ((r.timerCategory || '') !== state.adminFilterCategory) {
-              return false;
-            }
-          }
-          if (state.adminFilterUniversity !== 'all' && (r.university || '') !== state.adminFilterUniversity) return false;
-          if (state.adminFilterSubject !== 'all' && (r.subjectName || '') !== state.adminFilterSubject) return false;
-          if (q) {
-            const hay = `${r.accountName || ''} ${r.timerCategory || ''} ${r.university || ''} ${r.year || ''} ${r.examNumber || ''} ${r.examName || ''} ${r.subjectName || ''} ${r.memo || ''}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        });
-
-        document.getElementById('admin-filtered-count').textContent = `${filtered.length}件表示`;
+        fSub.innerHTML = ['<option value="all">すべての科目</option>', ...[...subSet].map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)].join(''); fSub.value = state.adminFilterSubject; }  function renderAdminRecords() { const q = state.adminSearchQuery.trim().toLowerCase(); const filtered = state.adminAllRecords.filter((r) => { if (state.adminFilterAccount !== 'all' && r.accountKey !== state.adminFilterAccount) return false; if (state.adminFilterCategory !== 'all') { if (state.adminFilterCategory === '私立二次') { if (r.timerCategory !== '私立二次' && r.timerCategory !== '私立') return false; } else if ((r.timerCategory \vert{}\vert{} '') !== state.adminFilterCategory) { return false; } } if (state.adminFilterUniversity !== 'all' && (r.university \vert{}\vert{} '') !== state.adminFilterUniversity) return false; if (state.adminFilterSubject !== 'all' && (r.subjectName \vert{}\vert{} '') !== state.adminFilterSubject) return false; if (q) { const hay = `${r.accountName || ''} ${r.timerCategory \vert{}\vert{} ''}${r.university || ''} ${r.year \vert{}\vert{} ''}${r.examNumber || ''} ${r.examName \vert{}\vert{} ''}${r.subjectName || ''} ${r.memo \vert{}\vert{} ''}`.toLowerCase(); if (!hay.includes(q)) return false; } return true; });  document.getElementById('admin-filtered-count').textContent = `${filtered.length}件表示`;
         const emptyEl = document.getElementById('admin-records-empty');
         const listEl = document.getElementById('admin-records-list');
         if (filtered.length === 0) {
@@ -5500,12 +5338,10 @@
                 <div class="flex flex-wrap items-start justify-between gap-2">
                   <div class="space-y-1.5 min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-white">👤 ${escapeHtml(r.accountName)}</span>
-                      ${r.timerCategory ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${catStyle}">${escapeHtml(r.timerCategory)}</span>` : ''}
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-white">👤 ${escapeHtml(r.accountName)}</span>${r.timerCategory ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${catStyle}">${escapeHtml(r.timerCategory)}</span>` : ''}
                       ${r.university ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(r.university)}</span>` : ''}
                       ${r.year ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">${escapeHtml(r.year)}年</span>` : ''}
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(r.subjectName)}</span>
-                      ${r.examNumber ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(r.subjectName)}</span>${r.examNumber ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(r.examNumber)}</span>` : ''}
                       <span class="text-xs text-slate-400 tabular-nums ml-1">${adminFormatDateJP(r.createdAt)}</span>
                     </div>
                     <h4 class="text-base font-bold text-slate-900 break-words">${escapeHtml(r.examName)}</h4>
@@ -5582,27 +5418,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `kakomon_all_accounts_${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('全アカウントのデータを書き出しました');
-      }
-
-      function clearAdminAccountFilter() {
-        state.adminFilterAccount = 'all';
-        renderAdminAccounts();
-        renderAdminFilterOptions();
-        renderAdminRecords();
-      }
-
-      let adminEditingUid = '';
-      function openAdminEditModal(uid) {
-        const rec = state.adminAllRecords.find((r) => `${r.accountKey}__${r.id}` === uid);
-        if (!rec) return;
-        adminEditingUid = uid;
-        document.getElementById('admin-edit-account-label').textContent = `アカウント: ${rec.accountName}`;
+        a.download = `kakomon_all_accounts_${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast('全アカウントのデータを書き出しました'); }  function clearAdminAccountFilter() { state.adminFilterAccount = 'all'; renderAdminAccounts(); renderAdminFilterOptions(); renderAdminRecords(); }  let adminEditingUid = ''; function openAdminEditModal(uid) { const rec = state.adminAllRecords.find((r) => `${r.accountKey}__${r.id}` === uid); if (!rec) return; adminEditingUid = uid; document.getElementById('admin-edit-account-label').textContent = `アカウント: ${rec.accountName}`;
         document.getElementById('admin-edit-category').value = rec.timerCategory === '私立' ? '私立二次' : (rec.timerCategory || '共通テスト');
         document.getElementById('admin-edit-university').value = rec.university || '';
         document.getElementById('admin-edit-subject').value = rec.subjectName || '';
