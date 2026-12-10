@@ -4906,8 +4906,7 @@
           }
         });
       }
-
-      function renderEventTree() {
+       function renderEventTree() {
         if (!el.treeOrnamentsLayer) return;
         const count = state.history.length;
         if (el.eventOrnamentCount) el.eventOrnamentCount.textContent = `${count}個`;  const mod5 = count \% 5; const remain = mod5 === 0 ? 5 : 5 - mod5; const curStep = count > 0 && mod5 === 0 ? 5 : mod5; if (el.eventNextQuoteLabel) { el.eventNextQuoteLabel.textContent = `次の名言解放まで あと ${remain}個`;
