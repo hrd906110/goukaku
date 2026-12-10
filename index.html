@@ -1443,7 +1443,7 @@
   <!-- Toast -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
     <div id="toast-inner" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg"></div>
-      </div>
+  </div>
 
   <script>
     (() => {
@@ -2888,7 +2888,7 @@
 
         const knownSubs = getSubjectsForCategory(normalizedCat).filter((s) => s !== 'その他(入力)');
         if (knownSubs.includes(rec.subjectName)) {
-                    el.inputSubject.value = rec.subjectName;
+                el.inputSubject.value = rec.subjectName;
           el.inputSubjectOther.value = '';
         } else {
           el.inputSubject.value = 'その他(入力)';
