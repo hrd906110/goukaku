@@ -3242,13 +3242,13 @@ const preset = getCurrentPreset();
 const university = el.inputUniversity.value === 'その他(入力)'
 (el.inputUniversityOther.value.trim() || 'その他')
 : el.inputUniversity.value;
-  el.inputUniversityOther.value.trim()
+? el.inputUniversityOther.value.trim()
 : el.inputUniversity.value;
 const subjectName = el.inputSubject.value === 'その他(入力)'
 el.inputSubjectOther.value.trim()
 : el.inputSubject.value;
 const year = el.inputYear.value === 'その他(入力)'
- el.inputYearOther.value.trim()
+? el.inputYearOther.value.trim()
 : el.inputYear.value;
 
 if (!university || !subjectName || !year) {
